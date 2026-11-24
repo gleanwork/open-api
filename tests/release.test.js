@@ -5,6 +5,7 @@ import yaml from 'js-yaml';
 import {
   getDeprecation,
   getEnumValueDeprecations,
+  hasDeprecationAnnotation,
   requiresOptIn,
 } from '../src/release.js';
 import { transformGleanDeprecated } from '../src/source-spec-transformer.js';
@@ -23,7 +24,7 @@ function loadFixture() {
 }
 
 describe('release readers', () => {
-  test('requiresOptIn is true for beta and unreleased, and for x-glean-experimental', () => {
+  test('requiresOptIn is true for beta and unreleased', () => {
     expect(requiresOptIn({ 'x-glean-release': { stage: 'beta' } })).toBe(true);
     expect(requiresOptIn({ 'x-glean-release': { stage: 'unreleased' } })).toBe(
       true,
@@ -37,19 +38,29 @@ describe('release readers', () => {
         },
       }),
     ).toBe(false);
-    expect(requiresOptIn({ 'x-glean-experimental': { id: 'x' } })).toBe(true);
     expect(requiresOptIn({})).toBe(false);
   });
 
-  test('x-glean-release wins over the old annotations', () => {
+  test('the old annotations are ignored', () => {
     const node = {
-      'x-glean-release': { stage: 'ga' },
+      enum: ['A', 'B'],
       'x-glean-experimental': { id: 'x' },
       'x-glean-deprecated': { message: 'old', removal: '2026-01-01' },
     };
+    const enumNode = {
+      enum: ['A', 'B'],
+      'x-glean-deprecated': [
+        { kind: 'property', message: 'old' },
+        { kind: 'enum-value', 'enum-value': 'B', message: 'old' },
+      ],
+    };
 
     expect(requiresOptIn(node)).toBe(false);
+    expect(hasDeprecationAnnotation(node)).toBe(false);
     expect(getDeprecation(node)).toBeNull();
+    expect(hasDeprecationAnnotation(enumNode)).toBe(false);
+    expect(getDeprecation(enumNode)).toBeNull();
+    expect(getEnumValueDeprecations(enumNode)).toEqual([]);
   });
 
   test('getDeprecation fills in the stage-level docs', () => {
@@ -144,13 +155,11 @@ describe('release-stages fixture', () => {
       deprecatedParam: summary(op('/stage/deprecated').parameters[0]),
       legacyExperimental: summary(op('/legacy/experimental')),
       legacyDeprecated: summary(op('/legacy/deprecated')),
-      precedence: summary(op('/precedence')),
       releaseDeprecated: summary(fields.releaseDeprecated),
       legacyDeprecatedField: summary(fields.legacyDeprecated),
       betaField: summary(fields.betaField),
       releaseEnum: fields.releaseEnum['x-speakeasy-enum-descriptions'],
       legacyEnum: fields.legacyEnum['x-speakeasy-enum-descriptions'],
-      overriddenEnum: fields.overriddenEnum['x-speakeasy-enum-descriptions'],
     }).toMatchInlineSnapshot(`
       {
         "beta": {
@@ -174,22 +183,15 @@ describe('release-stages fixture', () => {
           "message": undefined,
         },
         "legacyDeprecated": {
-          "deprecated": true,
-          "message": "Deprecated on 2026-02-01, removal scheduled for 2026-10-15: Use POST /stage/ga instead",
-        },
-        "legacyDeprecatedField": {
-          "deprecated": true,
-          "message": "Deprecated on 2026-02-03, removal scheduled for 2026-10-17: Use newField instead",
-        },
-        "legacyEnum": {
-          "LEGACY": "@deprecated Deprecated on 2026-02-04, removal scheduled for 2026-10-18: Use STANDARD instead",
-        },
-        "legacyExperimental": {
           "deprecated": undefined,
           "message": undefined,
         },
-        "overriddenEnum": undefined,
-        "precedence": {
+        "legacyDeprecatedField": {
+          "deprecated": undefined,
+          "message": undefined,
+        },
+        "legacyEnum": undefined,
+        "legacyExperimental": {
           "deprecated": undefined,
           "message": undefined,
         },
@@ -217,7 +219,7 @@ describe('release-stages fixture', () => {
     );
   });
 
-  test('only beta and x-glean-experimental samples get the opt-in flag', () => {
+  test('only beta samples get the opt-in flag', () => {
     addServerURLToCodeSamples(spec);
     addIncludeExperimentalToCodeSamples(spec);
 
@@ -234,9 +236,8 @@ describe('release-stages fixture', () => {
       '/stage/beta': true,
       '/stage/ga': false,
       '/stage/deprecated': false,
-      '/legacy/experimental': true,
+      '/legacy/experimental': false,
       '/legacy/deprecated': false,
-      '/precedence': false,
     });
   });
 });

@@ -2120,11 +2120,13 @@ describe('OpenAPI YAML Transformer', () => {
         '/test': {
           get: {
             operationId: 'getTest',
-            'x-glean-deprecated': {
-              id: 'uuid-123',
-              message: 'Use /v2/test instead',
-              introduced: '2024-01-15',
-              removal: '2024-07-15',
+            'x-glean-release': {
+              stage: 'deprecated',
+              deprecation: {
+                message: 'Use /v2/test instead',
+                introduced: '2024-01-15',
+                removal: '2024-07-15',
+              },
             },
           },
         },
@@ -2140,12 +2142,14 @@ describe('OpenAPI YAML Transformer', () => {
       'Deprecated on 2024-01-15, removal scheduled for 2024-07-15: Use /v2/test instead',
     );
     // Verify original annotation is preserved
-    expect(
-      transformedSpec.paths['/test'].get['x-glean-deprecated'],
-    ).toBeDefined();
-    expect(transformedSpec.paths['/test'].get['x-glean-deprecated'].id).toBe(
-      'uuid-123',
-    );
+    expect(transformedSpec.paths['/test'].get['x-glean-release']).toEqual({
+      stage: 'deprecated',
+      deprecation: {
+        message: 'Use /v2/test instead',
+        introduced: '2024-01-15',
+        removal: '2024-07-15',
+      },
+    });
   });
 
   test('transformGleanDeprecated adds Speakeasy deprecation fields to parameters', () => {
@@ -2157,11 +2161,13 @@ describe('OpenAPI YAML Transformer', () => {
               {
                 name: 'oldParam',
                 in: 'query',
-                'x-glean-deprecated': {
-                  id: 'param-uuid',
-                  message: 'Use newParam instead',
-                  introduced: '2024-02-01',
-                  removal: '2024-08-01',
+                'x-glean-release': {
+                  stage: 'deprecated',
+                  deprecation: {
+                    message: 'Use newParam instead',
+                    introduced: '2024-02-01',
+                    removal: '2024-08-01',
+                  },
                 },
               },
             ],
@@ -2177,7 +2183,7 @@ describe('OpenAPI YAML Transformer', () => {
     expect(param['x-speakeasy-deprecation-message']).toBe(
       'Deprecated on 2024-02-01, removal scheduled for 2024-08-01: Use newParam instead',
     );
-    expect(param['x-glean-deprecated']).toBeDefined();
+    expect(param['x-glean-release']).toBeDefined();
   });
 
   test('transformGleanDeprecated adds Speakeasy deprecation fields to schema properties', () => {
@@ -2189,12 +2195,14 @@ describe('OpenAPI YAML Transformer', () => {
             properties: {
               oldField: {
                 type: 'string',
-                'x-glean-deprecated': {
-                  id: 'schema-uuid',
-                  message: 'Field renamed to newField',
-                  introduced: '2024-03-01',
-                  removal: '2024-09-01',
+                'x-glean-release': {
+                  stage: 'deprecated',
                   docs: 'https://docs.example.com/migration',
+                  deprecation: {
+                    message: 'Field renamed to newField',
+                    introduced: '2024-03-01',
+                    removal: '2024-09-01',
+                  },
                 },
               },
               newField: {
@@ -2214,8 +2222,7 @@ describe('OpenAPI YAML Transformer', () => {
     expect(oldField['x-speakeasy-deprecation-message']).toBe(
       'Deprecated on 2024-03-01, removal scheduled for 2024-09-01: Field renamed to newField',
     );
-    expect(oldField['x-glean-deprecated']).toBeDefined();
-    expect(oldField['x-glean-deprecated'].docs).toBe(
+    expect(oldField['x-glean-release'].docs).toBe(
       'https://docs.example.com/migration',
     );
 
@@ -2226,7 +2233,7 @@ describe('OpenAPI YAML Transformer', () => {
     expect(newField['x-speakeasy-deprecation-message']).toBeUndefined();
   });
 
-  test('transformGleanDeprecated handles property-only array deprecations', () => {
+  test('transformGleanDeprecated deprecates an enum property with the object form', () => {
     const testSpec = {
       components: {
         schemas: {
@@ -2236,15 +2243,14 @@ describe('OpenAPI YAML Transformer', () => {
               oldField: {
                 type: 'string',
                 enum: ['LEGACY', 'STANDARD'],
-                'x-glean-deprecated': [
-                  {
-                    id: 'property-only-uuid',
-                    kind: 'property',
+                'x-glean-release': {
+                  stage: 'deprecated',
+                  deprecation: {
                     message: 'Field is deprecated',
                     introduced: '2026-02-05',
                     removal: '2026-10-15',
                   },
-                ],
+                },
               },
             },
           },
@@ -2260,13 +2266,10 @@ describe('OpenAPI YAML Transformer', () => {
     expect(oldField['x-speakeasy-deprecation-message']).toBe(
       'Deprecated on 2026-02-05, removal scheduled for 2026-10-15: Field is deprecated',
     );
-    expect(oldField['x-speakeasy-deprecation-message']).not.toContain(
-      'undefined',
-    );
-    expect(Array.isArray(oldField['x-glean-deprecated'])).toBe(true);
+    expect(oldField['x-speakeasy-enum-descriptions']).toBeUndefined();
   });
 
-  test('transformGleanDeprecated handles enum-value-only array deprecations', () => {
+  test('transformGleanDeprecated handles enum-value list deprecations', () => {
     const testSpec = {
       components: {
         schemas: {
@@ -2276,22 +2279,24 @@ describe('OpenAPI YAML Transformer', () => {
               status: {
                 type: 'string',
                 enum: ['LEGACY', 'STANDARD'],
-                'x-glean-deprecated': [
+                'x-glean-release': [
                   {
-                    id: 'enum-uuid-1',
-                    kind: 'enum-value',
+                    stage: 'deprecated',
                     'enum-value': 'LEGACY',
-                    message: 'Use STANDARD instead',
-                    introduced: '2025-12-01',
-                    removal: '2026-07-15',
+                    deprecation: {
+                      message: 'Use STANDARD instead',
+                      introduced: '2025-12-01',
+                      removal: '2026-07-15',
+                    },
                   },
                   {
-                    id: 'enum-uuid-2',
-                    kind: 'enum-value',
+                    stage: 'deprecated',
                     'enum-value': 'OLD',
-                    message: 'Use STANDARD instead',
-                    introduced: '2025-12-02',
-                    removal: '2026-07-16',
+                    deprecation: {
+                      message: 'Use STANDARD instead',
+                      introduced: '2025-12-02',
+                      removal: '2026-07-16',
+                    },
                   },
                 ],
               },
@@ -2320,34 +2325,25 @@ describe('OpenAPI YAML Transformer', () => {
         },
       }
     `);
-    expect(Array.isArray(statusField['x-glean-deprecated'])).toBe(true);
+    expect(Array.isArray(statusField['x-glean-release'])).toBe(true);
   });
 
-  test('transformGleanDeprecated prefers property entry for mixed array deprecations', () => {
+  test('transformGleanDeprecated adds the docs link to enum value deprecations', () => {
     const testSpec = {
       components: {
         schemas: {
           TestSchema: {
             type: 'object',
             properties: {
-              clusterType: {
+              status: {
                 type: 'string',
-                enum: ['NONE', 'DOMAIN', 'DATASOURCE'],
-                'x-glean-deprecated': [
+                enum: ['LEGACY', 'STANDARD'],
+                'x-glean-release': [
                   {
-                    id: 'enum-uuid',
-                    kind: 'enum-value',
-                    'enum-value': 'NONE',
-                    message: 'The NONE cluster type is deprecated',
-                    introduced: '2025-02-01',
-                    removal: '2026-10-15',
-                  },
-                  {
-                    id: 'property-uuid',
-                    kind: 'property',
-                    message: 'The clusterType field is deprecated',
-                    introduced: '2025-02-01',
-                    removal: '2026-10-15',
+                    stage: 'deprecated',
+                    'enum-value': 'LEGACY',
+                    docs: 'https://docs.example.com/status',
+                    deprecation: { message: 'Use STANDARD instead' },
                   },
                 ],
               },
@@ -2358,24 +2354,13 @@ describe('OpenAPI YAML Transformer', () => {
     };
 
     const transformedSpec = transformGleanDeprecated(testSpec);
-    const clusterType =
-      transformedSpec.components.schemas.TestSchema.properties.clusterType;
+    const statusField =
+      transformedSpec.components.schemas.TestSchema.properties.status;
 
-    expect({
-      deprecated: clusterType.deprecated,
-      'x-speakeasy-deprecation-message':
-        clusterType['x-speakeasy-deprecation-message'],
-      'x-speakeasy-enum-descriptions':
-        clusterType['x-speakeasy-enum-descriptions'],
-    }).toMatchInlineSnapshot(`
-      {
-        "deprecated": true,
-        "x-speakeasy-deprecation-message": "Deprecated on 2025-02-01, removal scheduled for 2026-10-15: The clusterType field is deprecated",
-        "x-speakeasy-enum-descriptions": {
-          "NONE": "@deprecated Deprecated on 2025-02-01, removal scheduled for 2026-10-15: The NONE cluster type is deprecated",
-        },
-      }
-    `);
+    expect(statusField['x-speakeasy-enum-descriptions']).toEqual({
+      LEGACY:
+        '@deprecated Use STANDARD instead See https://docs.example.com/status',
+    });
   });
 
   test('transformGleanDeprecated merges enum value deprecations with existing enum descriptions', () => {
@@ -2392,14 +2377,15 @@ describe('OpenAPI YAML Transformer', () => {
                   LEGACY: 'Legacy status (kept for backwards compatibility)',
                   STANDARD: 'Standard status',
                 },
-                'x-glean-deprecated': [
+                'x-glean-release': [
                   {
-                    id: 'enum-uuid-1',
-                    kind: 'enum-value',
+                    stage: 'deprecated',
                     'enum-value': 'LEGACY',
-                    message: 'Use STANDARD instead',
-                    introduced: '2025-12-01',
-                    removal: '2026-07-15',
+                    deprecation: {
+                      message: 'Use STANDARD instead',
+                      introduced: '2025-12-01',
+                      removal: '2026-07-15',
+                    },
                   },
                 ],
               },
@@ -2433,7 +2419,7 @@ describe('OpenAPI YAML Transformer', () => {
     `);
   });
 
-  test('transformGleanDeprecated ignores enum-value arrays when field is not an enum', () => {
+  test('transformGleanDeprecated ignores enum-value lists when field is not an enum', () => {
     const testSpec = {
       components: {
         schemas: {
@@ -2442,14 +2428,15 @@ describe('OpenAPI YAML Transformer', () => {
             properties: {
               notAnEnum: {
                 type: 'string',
-                'x-glean-deprecated': [
+                'x-glean-release': [
                   {
-                    id: 'enum-uuid-1',
-                    kind: 'enum-value',
+                    stage: 'deprecated',
                     'enum-value': 'LEGACY',
-                    message: 'Some enum-only deprecation',
-                    introduced: '2025-12-01',
-                    removal: '2026-07-15',
+                    deprecation: {
+                      message: 'Some enum-only deprecation',
+                      introduced: '2025-12-01',
+                      removal: '2026-07-15',
+                    },
                   },
                 ],
               },
@@ -2466,27 +2453,38 @@ describe('OpenAPI YAML Transformer', () => {
     expect(field.deprecated).toBeUndefined();
     expect(field['x-speakeasy-deprecation-message']).toBeUndefined();
     expect(field['x-speakeasy-enum-descriptions']).toBeUndefined();
-    expect(Array.isArray(field['x-glean-deprecated'])).toBe(true);
+    expect(Array.isArray(field['x-glean-release'])).toBe(true);
   });
 
-  test('transformGleanDeprecated ignores object-form enum-value deprecations', () => {
+  test('transformGleanDeprecated ignores the old x-glean-deprecated annotation', () => {
     const testSpec = {
       components: {
         schemas: {
           TestSchema: {
             type: 'object',
             properties: {
+              oldField: {
+                type: 'string',
+                'x-glean-deprecated': {
+                  id: 'schema-uuid',
+                  message: 'Field renamed to newField',
+                  introduced: '2024-03-01',
+                  removal: '2024-09-01',
+                },
+              },
               status: {
                 type: 'string',
                 enum: ['LEGACY', 'STANDARD'],
-                'x-glean-deprecated': {
-                  id: 'enum-uuid-1',
-                  kind: 'enum-value',
-                  'enum-value': 'LEGACY',
-                  message: 'Use STANDARD instead',
-                  introduced: '2025-12-01',
-                  removal: '2026-07-15',
-                },
+                'x-glean-deprecated': [
+                  {
+                    id: 'enum-uuid-1',
+                    kind: 'enum-value',
+                    'enum-value': 'LEGACY',
+                    message: 'Use STANDARD instead',
+                    introduced: '2025-12-01',
+                    removal: '2026-07-15',
+                  },
+                ],
               },
             },
           },
@@ -2495,48 +2493,28 @@ describe('OpenAPI YAML Transformer', () => {
     };
 
     const transformedSpec = transformGleanDeprecated(testSpec);
-    const statusField =
-      transformedSpec.components.schemas.TestSchema.properties.status;
+    const props = transformedSpec.components.schemas.TestSchema.properties;
 
-    expect(statusField.deprecated).toBeUndefined();
-    expect(statusField['x-speakeasy-deprecation-message']).toBeUndefined();
-    expect(statusField['x-speakeasy-enum-descriptions']).toBeUndefined();
+    expect(props.oldField.deprecated).toBeUndefined();
+    expect(props.oldField['x-speakeasy-deprecation-message']).toBeUndefined();
+    expect(props.status['x-speakeasy-enum-descriptions']).toBeUndefined();
   });
 
   test('transformGleanDeprecated handles missing deprecation fields without undefined', () => {
+    const deprecated = (deprecation) => ({
+      type: 'string',
+      'x-glean-release': { stage: 'deprecated', deprecation },
+    });
     const testSpec = {
       components: {
         schemas: {
           TestSchema: {
             type: 'object',
             properties: {
-              messageOnly: {
-                type: 'string',
-                'x-glean-deprecated': {
-                  id: 'message-only',
-                  message: 'Some message',
-                },
-              },
-              introducedOnly: {
-                type: 'string',
-                'x-glean-deprecated': {
-                  id: 'introduced-only',
-                  introduced: '2025-04-01',
-                },
-              },
-              removalOnly: {
-                type: 'string',
-                'x-glean-deprecated': {
-                  id: 'removal-only',
-                  removal: '2025-10-15',
-                },
-              },
-              emptyDeprecation: {
-                type: 'string',
-                'x-glean-deprecated': {
-                  id: 'empty',
-                },
-              },
+              messageOnly: deprecated({ message: 'Some message' }),
+              introducedOnly: deprecated({ introduced: '2025-04-01' }),
+              removalOnly: deprecated({ removal: '2025-10-15' }),
+              emptyDeprecation: deprecated({}),
             },
           },
         },
@@ -2590,8 +2568,9 @@ describe('OpenAPI YAML Transformer', () => {
                 type: 'string',
                 deprecated: true,
                 'x-speakeasy-deprecation-message': 'old message',
-                'x-glean-deprecated': {
-                  id: 'empty',
+                'x-glean-release': {
+                  stage: 'deprecated',
+                  deprecation: {},
                 },
               },
             },
@@ -2608,7 +2587,7 @@ describe('OpenAPI YAML Transformer', () => {
     expect(staleField['x-speakeasy-deprecation-message']).toBeUndefined();
   });
 
-  test('transformGleanDeprecated ignores empty deprecation arrays', () => {
+  test('transformGleanDeprecated ignores empty release lists', () => {
     const testSpec = {
       components: {
         schemas: {
@@ -2617,7 +2596,8 @@ describe('OpenAPI YAML Transformer', () => {
             properties: {
               emptyArrayField: {
                 type: 'string',
-                'x-glean-deprecated': [],
+                enum: ['LEGACY', 'STANDARD'],
+                'x-glean-release': [],
               },
             },
           },
@@ -2631,9 +2611,10 @@ describe('OpenAPI YAML Transformer', () => {
 
     expect(emptyArrayField.deprecated).toBeUndefined();
     expect(emptyArrayField['x-speakeasy-deprecation-message']).toBeUndefined();
+    expect(emptyArrayField['x-speakeasy-enum-descriptions']).toBeUndefined();
   });
 
-  test('transformGleanDeprecated handles malformed array entries safely', () => {
+  test('transformGleanDeprecated handles malformed list entries safely', () => {
     const testSpec = {
       components: {
         schemas: {
@@ -2642,20 +2623,23 @@ describe('OpenAPI YAML Transformer', () => {
             properties: {
               malformedOnly: {
                 type: 'string',
-                'x-glean-deprecated': ['bad', null, 123, []],
+                enum: ['LEGACY', 'STANDARD'],
+                'x-glean-release': ['bad', null, 123, []],
               },
               mixedArray: {
                 type: 'string',
                 enum: ['LEGACY', 'STANDARD'],
-                'x-glean-deprecated': [
+                'x-glean-release': [
                   'bad',
                   null,
                   {
-                    id: 'valid',
-                    kind: 'property',
-                    message: 'Use newerField instead',
-                    introduced: '2026-01-01',
-                    removal: '2026-10-15',
+                    stage: 'deprecated',
+                    'enum-value': 'LEGACY',
+                    deprecation: {
+                      message: 'Use STANDARD instead',
+                      introduced: '2026-01-01',
+                      removal: '2026-10-15',
+                    },
                   },
                 ],
               },
@@ -2672,6 +2656,7 @@ describe('OpenAPI YAML Transformer', () => {
       deprecated: field.deprecated,
       'x-speakeasy-deprecation-message':
         field['x-speakeasy-deprecation-message'],
+      'x-speakeasy-enum-descriptions': field['x-speakeasy-enum-descriptions'],
     });
 
     expect({
@@ -2682,16 +2667,20 @@ describe('OpenAPI YAML Transformer', () => {
         "malformedOnly": {
           "deprecated": undefined,
           "x-speakeasy-deprecation-message": undefined,
+          "x-speakeasy-enum-descriptions": undefined,
         },
         "mixedArray": {
-          "deprecated": true,
-          "x-speakeasy-deprecation-message": "Deprecated on 2026-01-01, removal scheduled for 2026-10-15: Use newerField instead",
+          "deprecated": undefined,
+          "x-speakeasy-deprecation-message": undefined,
+          "x-speakeasy-enum-descriptions": {
+            "LEGACY": "@deprecated Deprecated on 2026-01-01, removal scheduled for 2026-10-15: Use STANDARD instead",
+          },
         },
       }
     `);
   });
 
-  test('transformGleanDeprecated handles specs without x-glean-deprecated', () => {
+  test('transformGleanDeprecated handles specs without x-glean-release', () => {
     const testSpec = {
       paths: {
         '/test': {
@@ -2739,11 +2728,13 @@ describe('OpenAPI YAML Transformer', () => {
                     properties: {
                       deprecatedField: {
                         type: 'string',
-                        'x-glean-deprecated': {
-                          id: 'nested-uuid',
-                          message: 'This field is deprecated',
-                          introduced: '2024-04-01',
-                          removal: '2024-10-01',
+                        'x-glean-release': {
+                          stage: 'deprecated',
+                          deprecation: {
+                            message: 'This field is deprecated',
+                            introduced: '2024-04-01',
+                            removal: '2024-10-01',
+                          },
                         },
                       },
                     },

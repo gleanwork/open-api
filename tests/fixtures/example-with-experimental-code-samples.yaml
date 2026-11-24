@@ -18,9 +18,8 @@ paths:
       summary: Search agents
       operationId: platform-agents-search
       x-visibility: Public
-      x-glean-experimental:
-        id: 4abc1e17-8e06-490b-99a7-e8f97592405a
-        introduced: '2026-05-12'
+      x-glean-release:
+        stage: beta
       x-speakeasy-group: agents
       x-speakeasy-name-override: search
       responses:

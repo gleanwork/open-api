@@ -1,10 +1,9 @@
 /**
  * Readers for a node's lifecycle stage.
  *
- * `x-glean-release` is the lifecycle annotation. Until every source spec uses
- * it, these readers fall back to the older `x-glean-experimental` and
- * `x-glean-deprecated` annotations. A node that has `x-glean-release` ignores
- * the older ones.
+ * `x-glean-release` is the only lifecycle annotation these readers know. The
+ * older `x-glean-experimental` and `x-glean-deprecated` annotations are no
+ * longer read: a node that has only those is treated as GA and not deprecated.
  *
  * `x-glean-release` has two forms:
  *
@@ -33,8 +32,6 @@
  */
 
 export const RELEASE_EXTENSION = 'x-glean-release';
-export const EXPERIMENTAL_EXTENSION = 'x-glean-experimental';
-export const DEPRECATED_EXTENSION = 'x-glean-deprecated';
 
 const OPT_IN_STAGES = new Set(['unreleased', 'beta']);
 
@@ -43,18 +40,14 @@ function isPlainObject(value) {
 }
 
 /**
- * Whether a node carries an annotation that can deprecate it: `x-glean-release`
- * or `x-glean-deprecated`.
+ * Whether a node carries `x-glean-release`, the annotation that can deprecate
+ * it.
  *
  * @param {Object} node
  * @returns {boolean}
  */
 export function hasDeprecationAnnotation(node) {
-  return (
-    isPlainObject(node) &&
-    (node[RELEASE_EXTENSION] !== undefined ||
-      Boolean(node[DEPRECATED_EXTENSION]))
-  );
+  return isPlainObject(node) && node[RELEASE_EXTENSION] !== undefined;
 }
 
 /**
@@ -77,7 +70,7 @@ function releaseDeprecation(entry) {
 
 /**
  * Whether calling this operation needs the SDK's opt-in flag: `stage: beta`
- * (or `unreleased`), or an old `x-glean-experimental` annotation.
+ * (or `unreleased`).
  *
  * @param {Object} operation The operation object
  * @returns {boolean}
@@ -86,19 +79,13 @@ export function requiresOptIn(operation) {
   if (!isPlainObject(operation)) return false;
 
   const release = operation[RELEASE_EXTENSION];
-  if (release !== undefined) {
-    return isPlainObject(release) && OPT_IN_STAGES.has(release.stage);
-  }
-
-  return Boolean(operation[EXPERIMENTAL_EXTENSION]);
+  return isPlainObject(release) && OPT_IN_STAGES.has(release.stage);
 }
 
 /**
  * The deprecation the node sets on itself, or null when it sets none.
  *
- * Reads `x-glean-release` with `stage: deprecated`. Without `x-glean-release`,
- * reads `x-glean-deprecated`: the object form deprecates the node, and on an
- * enum the list form deprecates it only through a `kind: property` entry.
+ * Reads the object form of `x-glean-release` with `stage: deprecated`.
  *
  * @param {Object} node An operation, parameter, or schema
  * @returns {Object|null} `{ message, introduced, removal, docs }`, each optional
@@ -107,32 +94,14 @@ export function getDeprecation(node) {
   if (!isPlainObject(node)) return null;
 
   const release = node[RELEASE_EXTENSION];
-  if (release !== undefined) {
-    return isPlainObject(release) ? releaseDeprecation(release) : null;
-  }
-
-  const legacy = node[DEPRECATED_EXTENSION];
-  if (isPlainObject(legacy)) {
-    if (legacy.kind === 'enum-value' || 'enum-value' in legacy) return null;
-    return legacy;
-  }
-
-  if (Array.isArray(legacy) && Array.isArray(node.enum)) {
-    return (
-      legacy.find((item) => isPlainObject(item) && item.kind === 'property') ||
-      null
-    );
-  }
-
-  return null;
+  return isPlainObject(release) ? releaseDeprecation(release) : null;
 }
 
 /**
  * The enum values the node deprecates.
  *
  * Reads the list form of `x-glean-release`. `enum-value` can sit on the list
- * item or inside its `deprecation`. Without `x-glean-release`, reads the `kind: enum-value` entries of the
- * list form of `x-glean-deprecated`.
+ * item or inside its `deprecation`.
  *
  * @param {Object} node A schema
  * @returns {Array<{ enumValue: string, deprecation: Object }>}
@@ -141,24 +110,12 @@ export function getEnumValueDeprecations(node) {
   if (!isPlainObject(node)) return [];
 
   const release = node[RELEASE_EXTENSION];
-  if (release !== undefined) {
-    if (!Array.isArray(release)) return [];
-    return release.flatMap((item) => {
-      if (!isPlainObject(item)) return [];
-      const deprecation = releaseDeprecation(item);
-      const enumValue = item['enum-value'] ?? deprecation?.['enum-value'];
-      if (!deprecation || typeof enumValue !== 'string') return [];
-      return [{ enumValue, deprecation }];
-    });
-  }
-
-  const legacy = node[DEPRECATED_EXTENSION];
-  if (!Array.isArray(legacy)) return [];
-  return legacy.flatMap((item) =>
-    isPlainObject(item) &&
-    item.kind === 'enum-value' &&
-    typeof item['enum-value'] === 'string'
-      ? [{ enumValue: item['enum-value'], deprecation: item }]
-      : [],
-  );
+  if (!Array.isArray(release)) return [];
+  return release.flatMap((item) => {
+    if (!isPlainObject(item)) return [];
+    const deprecation = releaseDeprecation(item);
+    const enumValue = item['enum-value'] ?? deprecation?.['enum-value'];
+    if (!deprecation || typeof enumValue !== 'string') return [];
+    return [{ enumValue, deprecation }];
+  });
 }

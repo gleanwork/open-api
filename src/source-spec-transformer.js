@@ -1190,8 +1190,7 @@ export function transformEnumDescriptions(spec) {
 /**
  * Transforms deprecations to Speakeasy-compatible deprecation format.
  *
- * Reads `x-glean-release` with `stage: deprecated`, and falls back to
- * `x-glean-deprecated` on nodes without `x-glean-release` (see release.js).
+ * Reads `x-glean-release` with `stage: deprecated` (see release.js).
  *
  * For property-level deprecations: sets `deprecated: true` and `x-speakeasy-deprecation-message`.
  * For enum-value deprecations: merges per-value `@deprecated` text into `x-speakeasy-enum-descriptions`.
@@ -1482,7 +1481,7 @@ export function transform(content, filename, commitSha) {
   // Apply x-enumDescriptions -> x-speakeasy-enum-descriptions transformation for all files
   transformEnumDescriptions(spec);
 
-  // Apply x-glean-release / x-glean-deprecated -> Speakeasy deprecation format transformation for all files
+  // Apply x-glean-release -> Speakeasy deprecation format transformation for all files
   transformGleanDeprecated(spec);
 
   // Apply admin duplicate operationId fix

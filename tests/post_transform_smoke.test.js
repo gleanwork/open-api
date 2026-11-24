@@ -297,9 +297,9 @@ describe('Post-transformation smoke tests', () => {
     ).toEqual([]);
   });
 
-  test('Transform keeps experimental Documents operations in the documents group', () => {
-    // Operation ids, SDK methods, and experimental ids match the Documents
-    // operations in source_specs/platform.yaml.
+  test('Transform keeps beta Documents operations in the documents group', () => {
+    // Operation ids, SDK methods, and stages match the Documents operations in
+    // source_specs/platform.yaml.
     const source = {
       openapi: '3.1.0',
       servers: [{ url: 'https://{domain}-be.glean.com/api' }],
@@ -309,10 +309,7 @@ describe('Post-transformation smoke tests', () => {
             operationId: 'platform-documents-get-by-url',
             'x-visibility': 'Public',
             'x-glean-sdk': { group: 'documents', method: 'getByUrl' },
-            'x-glean-experimental': {
-              id: '418eeb85-8a15-4fcb-95e2-eea016eb365d',
-              introduced: '2026-09-10',
-            },
+            'x-glean-release': { stage: 'beta' },
             responses: { 200: { description: 'Successful response.' } },
           },
         },
@@ -321,10 +318,7 @@ describe('Post-transformation smoke tests', () => {
             operationId: 'platform-documents-get',
             'x-visibility': 'Public',
             'x-glean-sdk': { group: 'documents', method: 'getById' },
-            'x-glean-experimental': {
-              id: 'ee55a9f0-39b5-46fc-9863-d4bace465a8b',
-              introduced: '2026-09-10',
-            },
+            'x-glean-release': { stage: 'beta' },
             responses: { 200: { description: 'Successful response.' } },
           },
         },
@@ -333,10 +327,7 @@ describe('Post-transformation smoke tests', () => {
             operationId: 'platform-documents-batch',
             'x-visibility': 'Public',
             'x-glean-sdk': { group: 'documents', method: 'batch' },
-            'x-glean-experimental': {
-              id: 'fb55e732-e3ce-41fa-ba3d-7e5e5f708e43',
-              introduced: '2026-09-10',
-            },
+            'x-glean-release': { stage: 'beta' },
             responses: { 200: { description: 'Successful batch retrieval.' } },
           },
         },
@@ -353,21 +344,18 @@ describe('Post-transformation smoke tests', () => {
         method: 'get',
         operationId: 'platform-documents-get-by-url',
         nameOverride: 'getByUrl',
-        experimentalId: '418eeb85-8a15-4fcb-95e2-eea016eb365d',
       },
       {
         path: '/api/documents/{document_id}',
         method: 'get',
         operationId: 'platform-documents-get',
         nameOverride: 'getById',
-        experimentalId: 'ee55a9f0-39b5-46fc-9863-d4bace465a8b',
       },
       {
         path: '/api/documents/batch',
         method: 'post',
         operationId: 'platform-documents-batch',
         nameOverride: 'batch',
-        experimentalId: 'fb55e732-e3ce-41fa-ba3d-7e5e5f708e43',
       },
     ];
 
@@ -375,13 +363,7 @@ describe('Post-transformation smoke tests', () => {
       documentsOps.map(({ path }) => path).sort(),
     );
 
-    for (const {
-      path,
-      method,
-      operationId,
-      nameOverride,
-      experimentalId,
-    } of documentsOps) {
+    for (const { path, method, operationId, nameOverride } of documentsOps) {
       const operation = transformed.paths[path][method];
 
       expect(operation, `${method.toUpperCase()} ${path}`).toBeDefined();
@@ -389,10 +371,7 @@ describe('Post-transformation smoke tests', () => {
       expect(operation['x-visibility']).toBe('Public');
       expect(operation['x-speakeasy-group']).toBe('documents');
       expect(operation['x-speakeasy-name-override']).toBe(nameOverride);
-      expect(operation['x-glean-experimental']).toEqual({
-        id: experimentalId,
-        introduced: '2026-09-10',
-      });
+      expect(operation['x-glean-release']).toEqual({ stage: 'beta' });
     }
   });
 });

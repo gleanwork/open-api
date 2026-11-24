@@ -88,6 +88,7 @@ paths:
             ) as glean:
 
                 res = glean.call()
+  # The old annotations are no longer read, so the next two operations are GA.
   /legacy/experimental:
     post:
       operationId: legacy-experimental
@@ -134,35 +135,6 @@ paths:
             ) as glean:
 
                 res = glean.call()
-  /precedence:
-    post:
-      operationId: precedence
-      # x-glean-release wins, so the old annotations below are ignored.
-      x-glean-release:
-        stage: ga
-      x-glean-experimental:
-        id: 9b7f0b8e-4b6d-4a63-9f43-1b8f5f3f2e11
-      x-glean-deprecated:
-        id: 1c2d3e4f-0000-4000-8000-000000000000
-        message: Ignored
-        introduced: '2026-01-01'
-        removal: '2026-07-01'
-      responses:
-        '200':
-          description: OK
-      x-codeSamples:
-        - lang: python
-          label: Python (API Client)
-          source: |-
-            from glean.api_client import Glean
-            import os
-
-
-            with Glean(
-                api_token=os.getenv("GLEAN_API_TOKEN", ""),
-            ) as glean:
-
-                res = glean.call()
 components:
   schemas:
     Fields:
@@ -176,6 +148,8 @@ components:
               message: Use newField instead
               introduced: '2026-10-03'
               removal: '2027-04-17'
+        # The old annotations are no longer read, so legacyDeprecated and
+        # legacyEnum are not deprecated.
         legacyDeprecated:
           type: string
           x-glean-deprecated:
@@ -217,20 +191,5 @@ components:
               kind: enum-value
               enum-value: LEGACY
               message: Use STANDARD instead
-              introduced: '2026-02-04'
-              removal: '2026-10-18'
-        overriddenEnum:
-          type: string
-          enum:
-            - STANDARD
-            - LEGACY
-          # x-glean-release wins, so the old enum deprecation is ignored.
-          x-glean-release:
-            stage: ga
-          x-glean-deprecated:
-            - id: 4a5b6c7d-0000-4000-8000-000000000000
-              kind: enum-value
-              enum-value: LEGACY
-              message: Ignored
               introduced: '2026-02-04'
               removal: '2026-10-18'
