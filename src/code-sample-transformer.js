@@ -21,7 +21,7 @@ export function* codeSnippets(pathSpec) {
 /**
  * Generator that yields language and code sample pairs from pathSpec, but only
  * for operations that need the SDK's opt-in flag: `x-glean-release` with
- * `stage: beta`, or the older `x-glean-experimental` (see release.js).
+ * `stage: beta` (see release.js).
  *
  * These endpoints are gated behind an opt-in flag in the SDKs (surfaced as the
  * `X-Glean-Include-Experimental` request header). Without it, the SDK will
@@ -167,7 +167,7 @@ export function addServerURLToCodeSamples(spec) {
 
 /**
  * Transforms code samples for beta endpoints (`x-glean-release` with
- * `stage: beta`, or the older `x-glean-experimental`) so they include the SDK
+ * `stage: beta`) so they include the SDK
  * option needed to opt into experimental features. Without this option the SDKs will not call the
  * endpoint, so the samples would not actually run as-is.
  *

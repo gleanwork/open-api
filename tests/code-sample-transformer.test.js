@@ -288,7 +288,7 @@ paths:
   });
 
   describe('experimentalCodeSnippets', () => {
-    test('yields samples only for operations marked x-glean-experimental', () => {
+    test('yields samples only for operations with x-glean-release stage: beta', () => {
       const spec = yaml.load(
         readFixture('example-with-experimental-code-samples.yaml'),
       );
