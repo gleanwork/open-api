@@ -2,7 +2,7 @@ openapi: 3.1.0
 info:
   version: '2026-04-01'
   title: Glean Platform API
-  x-source-commit-sha: 24246edbd5d28d207336ded52a957dbf7e5ab525
+  x-source-commit-sha: 5c8a55e90c3f924988191959b1d9976be60d8bd9
 servers:
   - url: https://{domain}-be.glean.com/api
     variables:
@@ -18,7 +18,7 @@ paths:
         - Agents
       summary: Create agent
       description: |
-        Create and publish an agent from its complete definition.
+        Create an agent from its complete definition. The agent is published unless `draft` is true.
       operationId: platform-agents-create
       x-glean-scopes:
         legacy:
@@ -44,7 +44,7 @@ paths:
               $ref: '#/components/schemas/AgentCreateRequest'
       responses:
         '201':
-          description: Agent created and published.
+          description: Agent created.
           content:
             application/json:
               schema:
@@ -178,7 +178,7 @@ paths:
         - Agents
       summary: Update agent
       description: |
-        Update and publish an agent. Supplied fields replace their saved values and omitted fields are kept.
+        Update an agent. Supplied fields replace their saved values, and omitted fields are kept. Updates to a published agent are published. Updates to a draft agent stay in its draft until `draft` is false.
       operationId: platform-agents-update
       x-glean-scopes:
         legacy:
@@ -212,7 +212,7 @@ paths:
               $ref: '#/components/schemas/AgentUpdateRequest'
       responses:
         '200':
-          description: Agent updated and published.
+          description: Agent updated.
           content:
             application/json:
               schema:
@@ -4827,6 +4827,11 @@ components:
                 $ref: '#/components/schemas/Subagent'
             trigger:
               $ref: '#/components/schemas/AgentTrigger'
+            draft:
+              type: boolean
+              default: false
+              description: |
+                Whether to save the agent as an unpublished draft instead of publishing it.
     AgentCapabilities:
       type: object
       additionalProperties: true
@@ -4882,6 +4887,10 @@ components:
                 $ref: '#/components/schemas/Subagent'
             trigger:
               $ref: '#/components/schemas/AgentTrigger'
+            is_draft:
+              type: boolean
+              description: |
+                Whether the agent is an unpublished draft that has never been published. Omitted for a published agent.
             created_by:
               $ref: '#/components/schemas/PersonReference'
               description: Person who created the agent. Omitted when the agent hides attribution.
@@ -5163,6 +5172,10 @@ components:
           $ref: '#/components/schemas/AgentTrigger'
           description: |
             How the agent is invoked. Applies to top-level agents only. The supplied object replaces the entire saved trigger, including its input fields, prompts, and content filters, so omitted fields are removed.
+        draft:
+          type: boolean
+          description: |
+            Whether the update is saved as an unpublished draft. Defaults to the agent's current state. `false` publishes a draft agent. `true` isn't allowed for a published agent.
     ActionSummary:
       type: object
       required:
