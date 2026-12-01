@@ -44,16 +44,16 @@ async function getSpecFromBranch(repo, ref) {
   const specPath = '.speakeasy/glean-merged-spec.yaml';
 
   try {
+    // Ask for the raw file. The contents API inlines base64 content only for
+    // files up to 1 MB, and the merged spec has been larger since v0.21.0.
     const { stdout } = await execa('gh', [
       'api',
+      '-H',
+      'Accept: application/vnd.github.raw',
       `repos/${repo}/contents/${specPath}?ref=${ref}`,
-      '--jq',
-      '.content',
     ]);
 
-    // Content is base64 encoded
-    const content = Buffer.from(stdout.trim(), 'base64').toString('utf8');
-    const spec = yaml.load(content);
+    const spec = yaml.load(stdout);
 
     if (spec.info) {
       return {
