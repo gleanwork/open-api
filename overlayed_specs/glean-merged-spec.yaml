@@ -2,8 +2,8 @@ openapi: 3.1.0
 info:
   version: "0.9.0"
   title: Glean API
-  x-source-commit-sha: 5c8a55e90c3f924988191959b1d9976be60d8bd9
-  x-open-api-commit-sha: 79c795f38443249b6bc8aa04aee6953c10c2b946
+  x-source-commit-sha: 6fa97834dfa6ffe263ae4b6ef2acf9a5a166a652
+  x-open-api-commit-sha: 422cd2fc13f42ad22595206d4f44c2aa6599ddac
   description: |
     # Introduction
     In addition to the data sources that Glean has built-in support for, Glean also provides a REST API that enables customers to put arbitrary content in the search index. This is useful, for example, for doing permissions-aware search over content in internal tools that reside on-prem as well as for searching over applications that Glean does not currently support first class. In addition these APIs allow the customer to push organization data (people info, organization structure etc) into Glean.
@@ -15016,7 +15016,7 @@ components:
         resolution_target:
           $ref: "#/components/schemas/PlatformRequestResolutionTarget"
           description: |
-            Stored approval breadth, only on approvals; older PERIOD approvals may omit it.
+            Stored approval breadth, only on approvals; older PERIOD approvals may omit it. AGENT ONGOING approvals, which raise the agent's own limit, always omit it.
         resolution_target_id:
           type: string
           description: |
@@ -15033,8 +15033,31 @@ components:
           format: date-time
           description: Last stored update time; this is the resolution time for resolved requests.
       allOf:
-        - $ref: "#/components/schemas/PlatformRequestResolutionFields"
-          description: Shared resolution target and identifier pairings.
+        - description: Shared resolution pairings, or a stored AGENT ONGOING approval without a target.
+          oneOf:
+            - $ref: "#/components/schemas/PlatformRequestResolutionFields"
+              description: Shared resolution target and identifier pairings.
+            - description: A stored AGENT ONGOING approval raises the agent's own limit without a breadth.
+              required:
+                - entity_type
+                - scope
+              properties:
+                entity_type:
+                  description: Agent request.
+                  enum:
+                    - AGENT
+                scope:
+                  description: Ongoing approval.
+                  enum:
+                    - ONGOING
+              not:
+                anyOf:
+                  - required:
+                      - resolution_target
+                    description: Detect a resolution target.
+                  - required:
+                      - resolution_target_id
+                    description: Detect a resolution target identifier.
         - description: Status determines which approval fields are present.
           oneOf:
             - description: An approval always records its amount and scope.
