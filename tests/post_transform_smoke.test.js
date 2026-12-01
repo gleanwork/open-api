@@ -249,9 +249,11 @@ describe('Post-transformation smoke tests', () => {
     const platformSegments = new Set([
       'admin',
       'agents',
+      'anonymousauthtokens',
       'chat',
       'departments',
       'documents',
+      'models',
       'search',
       'skills',
       'triggers',
