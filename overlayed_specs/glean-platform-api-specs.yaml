@@ -2,8 +2,8 @@ openapi: 3.1.0
 info:
   version: "2026-04-01"
   title: Glean Platform API
-  x-source-commit-sha: 6fa97834dfa6ffe263ae4b6ef2acf9a5a166a652
-  x-open-api-commit-sha: 422cd2fc13f42ad22595206d4f44c2aa6599ddac
+  x-source-commit-sha: 4fcb3b5c913d287864ab6cc1eff9ba51fc89b8f3
+  x-open-api-commit-sha: 248c06d314150a30a12ab1347cf11d653aa11d1d
 servers:
   - url: https://{instance}-be.glean.com
     variables:
@@ -2518,7 +2518,7 @@ paths:
         stage: beta
         introduced: "2026-09-25"
       description: |
-        Requires usage.limit_increase_requests:read. The collection is limited to the authenticated canonical user's requests, including resolved requests. Cursors bind the filters and current authorization context; a billing grant cannot widen results. Supported token issuance, experimental opt-in, and request-more enablement are required. Missing opt-in or a disabled flag returns 404.
+        Requires usage.limit_increase_requests:read. The collection is limited to the authenticated canonical user's requests, including resolved requests. Cursors bind the filters and current authorization context; a billing grant cannot widen results. Supported token issuance, experimental opt-in, and request-more enablement are required. Missing opt-in or a disabled flag returns 404. A page leaves out a stored request that this API cannot represent; reading that request by identifier returns 503.
       parameters:
         - $ref: "#/components/parameters/PageSize"
           description: Maximum page size; defaults to 20 and cannot exceed 100.
@@ -2692,7 +2692,7 @@ paths:
         stage: beta
         introduced: "2026-09-25"
       description: |
-        Requires admin.usage.limit_increase_requests:read and current workspace billing read permission. Agent ownership is not queue access. Cursors bind filters and current authorization context. Supported token issuance, experimental opt-in, and request-more enablement are required. Missing opt-in or a disabled flag returns 404, not a successful empty page.
+        Requires admin.usage.limit_increase_requests:read and current workspace billing read permission. Agent ownership is not queue access. Cursors bind filters and current authorization context. Supported token issuance, experimental opt-in, and request-more enablement are required. Missing opt-in or a disabled flag returns 404, not a successful empty page. A page leaves out a stored request that this API cannot represent; reading that request by identifier returns 503.
       parameters:
         - $ref: "#/components/parameters/PageSize"
           description: Maximum page size; defaults to 20 and cannot exceed 100.
