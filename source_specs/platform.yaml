@@ -2,7 +2,7 @@ openapi: 3.1.0
 info:
   version: '2026-04-01'
   title: Glean Platform API
-  x-source-commit-sha: e7032423d07bbfafda38aad1d8ac764aa0d9f4ad
+  x-source-commit-sha: 6fa97834dfa6ffe263ae4b6ef2acf9a5a166a652
 servers:
   - url: https://{domain}-be.glean.com/api
     variables:
@@ -9384,7 +9384,7 @@ components:
         resolution_target:
           $ref: '#/components/schemas/RequestResolutionTarget'
           description: |
-            Stored approval breadth, only on approvals; older PERIOD approvals may omit it.
+            Stored approval breadth, only on approvals; older PERIOD approvals may omit it. AGENT ONGOING approvals, which raise the agent's own limit, always omit it.
         resolution_target_id:
           type: string
           description: |
@@ -9401,8 +9401,31 @@ components:
           format: date-time
           description: Last stored update time; this is the resolution time for resolved requests.
       allOf:
-        - $ref: '#/components/schemas/RequestResolutionFields'
-          description: Shared resolution target and identifier pairings.
+        - description: Shared resolution pairings, or a stored AGENT ONGOING approval without a target.
+          oneOf:
+            - $ref: '#/components/schemas/RequestResolutionFields'
+              description: Shared resolution target and identifier pairings.
+            - description: A stored AGENT ONGOING approval raises the agent's own limit without a breadth.
+              required:
+                - entity_type
+                - scope
+              properties:
+                entity_type:
+                  description: Agent request.
+                  enum:
+                    - AGENT
+                scope:
+                  description: Ongoing approval.
+                  enum:
+                    - ONGOING
+              not:
+                anyOf:
+                  - required:
+                      - resolution_target
+                    description: Detect a resolution target.
+                  - required:
+                      - resolution_target_id
+                    description: Detect a resolution target identifier.
         - description: Status determines which approval fields are present.
           oneOf:
             - description: An approval always records its amount and scope.
