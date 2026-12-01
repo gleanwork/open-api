@@ -74,11 +74,8 @@ info:
   description: Test description
 `;
 
-      // Base64 encode the mock spec
-      const base64Content = Buffer.from(mockSpecYaml).toString('base64');
-
       vi.mocked(execa).mockResolvedValue({
-        stdout: base64Content,
+        stdout: mockSpecYaml,
         stderr: '',
       });
 
@@ -86,9 +83,9 @@ info:
 
       expect(execa).toHaveBeenCalledWith('gh', [
         'api',
+        '-H',
+        'Accept: application/vnd.github.raw',
         'repos/org/repo/contents/.speakeasy/glean-merged-spec.yaml?ref=v1.0.0',
-        '--jq',
-        '.content',
       ]);
       expect(result).toEqual({
         sourceSha: 'abc123source',
@@ -117,10 +114,8 @@ info:
   description: Test description
 `;
 
-      const base64Content = Buffer.from(mockSpecYaml).toString('base64');
-
       vi.mocked(execa).mockResolvedValue({
-        stdout: base64Content,
+        stdout: mockSpecYaml,
         stderr: '',
       });
 
@@ -142,10 +137,8 @@ info:
   description: Test description
 `;
 
-      const base64Content = Buffer.from(mockSpecYaml).toString('base64');
-
       vi.mocked(execa).mockResolvedValue({
-        stdout: base64Content,
+        stdout: mockSpecYaml,
         stderr: '',
       });
 
@@ -158,15 +151,14 @@ info:
       });
     });
 
-    test('handles malformed base64 content gracefully', async () => {
+    test('handles content that is not YAML gracefully', async () => {
       vi.mocked(execa).mockResolvedValue({
-        stdout: 'not-valid-base64!!!',
+        stdout: 'info: [unclosed',
         stderr: '',
       });
 
       const result = await getSpecFromBranch('org/repo', 'v1.0.0');
 
-      // Should return null because YAML parsing will fail
       expect(result).toBeNull();
     });
   });
