@@ -2,8 +2,8 @@ openapi: 3.1.0
 info:
   version: "0.9.0"
   title: Glean API
-  x-source-commit-sha: ef4d0cf435c2df07f160143e222b1df06ecdc4d7
-  x-open-api-commit-sha: e4bc4ebc52ceec7fba42bd9bcc5527dbcbca06d4
+  x-source-commit-sha: 894b09f2b925120ad17dd335e9f0e4cb28698ad8
+  x-open-api-commit-sha: bde157d1e759558e3aad951a0cfaec5bd2356241
   description: |
     # Introduction
     In addition to the data sources that Glean has built-in support for, Glean also provides a REST API that enables customers to put arbitrary content in the search index. This is useful, for example, for doing permissions-aware search over content in internal tools that reside on-prem as well as for searching over applications that Glean does not currently support first class. In addition these APIs allow the customer to push organization data (people info, organization structure etc) into Glean.
@@ -837,6 +837,62 @@ paths:
           $ref: "#/components/responses/PlatformServiceUnavailable"
       x-speakeasy-group: agents
       x-speakeasy-name-override: getVersion
+      security:
+        - APIToken: []
+    delete:
+      tags:
+        - Agents
+      summary: Delete agent version
+      description: |
+        Delete a saved version of an agent. The agent itself is unchanged. Requires permission to edit the agent.
+      operationId: platform-agents-delete-version
+      x-glean-scopes:
+        legacy:
+          - AGENTS
+        platform:
+          - agents:write
+      x-visibility: Public
+      x-glean-release:
+        stage: beta
+        introduced: "2026-11-26"
+      parameters:
+        - in: path
+          name: agent_id
+          description: ID of the agent.
+          required: true
+          example: "{agent_id}"
+          schema:
+            type: string
+            minLength: 1
+        - in: path
+          name: version_id
+          description: Opaque ID of the agent version to delete, as returned by List agent versions.
+          required: true
+          example: "{version_id}"
+          schema:
+            type: string
+            minLength: 1
+      responses:
+        "204":
+          description: Agent version deleted.
+        "400":
+          $ref: "#/components/responses/PlatformBadRequest"
+        "401":
+          $ref: "#/components/responses/PlatformUnauthorized"
+        "403":
+          $ref: "#/components/responses/PlatformForbidden"
+        "404":
+          $ref: "#/components/responses/PlatformNotFound"
+        "408":
+          $ref: "#/components/responses/PlatformRequestTimeout"
+        "429":
+          $ref: "#/components/responses/PlatformTooManyRequests"
+        "500":
+          $ref: "#/components/responses/PlatformInternalServerError"
+        "503":
+          $ref: "#/components/responses/PlatformServiceUnavailable"
+      x-speakeasy-group: agents
+      x-speakeasy-name-override: deleteVersion
       security:
         - APIToken: []
   /api/chat:

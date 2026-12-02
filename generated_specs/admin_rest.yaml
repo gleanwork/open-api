@@ -2,14 +2,14 @@ openapi: 3.0.0
 info:
   version: 0.9.0
   title: Glean Rest Admin API
-  x-source-commit-sha: ef4d0cf435c2df07f160143e222b1df06ecdc4d7
+  x-source-commit-sha: 894b09f2b925120ad17dd335e9f0e4cb28698ad8
   description: |
     # Introduction
     These are all the APIs exposed to the users through an auth token to utilize certain admin
     operations. These offer limited exposure to the admin APIs through rest endpoints.
   x-logo:
     url: https://app.glean.com/images/glean-text2.svg
-  x-open-api-commit-sha: e4bc4ebc52ceec7fba42bd9bcc5527dbcbca06d4
+  x-open-api-commit-sha: bde157d1e759558e3aad951a0cfaec5bd2356241
 servers:
   - url: https://{instance}-be.glean.com
     variables:
