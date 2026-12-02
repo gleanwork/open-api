@@ -2,7 +2,7 @@ openapi: 3.1.0
 info:
   version: '2026-04-01'
   title: Glean Platform API
-  x-source-commit-sha: 98ef09472990223075570e425ace901d1a822570
+  x-source-commit-sha: 4848932c004ded44e431fe34f09b7e73431d1683
 servers:
   - url: https://{domain}-be.glean.com/api
     variables:
@@ -614,6 +614,134 @@ paths:
           $ref: '#/components/responses/Conflict'
         '413':
           $ref: '#/components/responses/RequestTooLarge'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /agents/{agent_id}/versions:
+    get:
+      tags:
+        - Agents
+      summary: List agent versions
+      description: |
+        List saved versions of an agent, newest first. Requires permission to edit the agent.
+      operationId: platform-agents-list-versions
+      x-glean-scopes:
+        legacy:
+          - AGENTS
+        platform:
+          - agents:read
+      x-visibility: Public
+      x-glean-sdk:
+        group: agents
+        method: listVersions
+      x-glean-release:
+        stage: beta
+        introduced: '2026-11-26'
+      parameters:
+        - in: path
+          name: agent_id
+          description: ID of the agent whose versions to list.
+          required: true
+          example: '{agent_id}'
+          schema:
+            type: string
+            minLength: 1
+        - in: query
+          name: page_size
+          description: Maximum number of versions to return. Defaults to 20. Maximum is 50.
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 20
+        - in: query
+          name: cursor
+          description: Opaque pagination cursor returned as next_cursor by the previous page.
+          required: false
+          schema:
+            type: string
+            minLength: 1
+      responses:
+        '200':
+          description: Successful response.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgentVersionsListResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '408':
+          $ref: '#/components/responses/RequestTimeout'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /agents/{agent_id}/versions/{version_id}:
+    get:
+      tags:
+        - Agents
+      summary: Get agent version
+      description: |
+        Retrieve a saved version of an agent, including the complete agent it saved.
+      operationId: platform-agents-get-version
+      x-glean-scopes:
+        legacy:
+          - AGENTS
+        platform:
+          - agents:read
+      x-visibility: Public
+      x-glean-sdk:
+        group: agents
+        method: getVersion
+      x-glean-release:
+        stage: beta
+        introduced: '2026-11-26'
+      parameters:
+        - in: path
+          name: agent_id
+          description: ID of the agent.
+          required: true
+          example: '{agent_id}'
+          schema:
+            type: string
+            minLength: 1
+        - in: path
+          name: version_id
+          description: Opaque ID of the agent version to retrieve, as returned by List agent versions.
+          required: true
+          example: '{version_id}'
+          schema:
+            type: string
+            minLength: 1
+      responses:
+        '200':
+          description: Successful response.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgentVersionGetResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '408':
+          $ref: '#/components/responses/RequestTimeout'
         '429':
           $ref: '#/components/responses/TooManyRequests'
         '500':
@@ -5819,6 +5947,76 @@ components:
           description: One decision per pending interaction. Interaction IDs must be unique.
           items:
             $ref: '#/components/schemas/AgentRunApprovalDecision'
+    AgentVersion:
+      type: object
+      description: A named, immutable snapshot of an agent.
+      required:
+        - version_id
+        - display_name
+        - created_at
+      properties:
+        version_id:
+          type: string
+          description: |
+            Opaque ID of the version, unique within the agent. It is not an ordinal; do not sort or compare IDs.
+        display_name:
+          type: string
+          description: Name given to the version when it was created.
+        created_at:
+          type: string
+          format: date-time
+          description: Time the version was created.
+    AgentVersionsListResponse:
+      type: object
+      description: One page of saved versions of an agent.
+      additionalProperties: false
+      required:
+        - results
+        - has_more
+        - request_id
+      properties:
+        results:
+          type: array
+          description: Versions of the agent, newest first.
+          items:
+            $ref: '#/components/schemas/AgentVersion'
+        has_more:
+          type: boolean
+          description: Whether more versions are available after this page.
+        next_cursor:
+          type:
+            - string
+            - 'null'
+          description: Opaque cursor for the next page; null or absent when has_more is false.
+        request_id:
+          type: string
+          description: Platform-generated request ID for support correlation.
+    AgentVersionWithDefinition:
+      description: A saved version of an agent and the complete agent it saved.
+      allOf:
+        - $ref: '#/components/schemas/AgentVersion'
+        - type: object
+          required:
+            - agent
+          properties:
+            agent:
+              $ref: '#/components/schemas/Agent'
+              description: |
+                The agent as saved in this version. Audit fields are omitted; the version's creation time is on the version.
+    AgentVersionGetResponse:
+      type: object
+      description: A saved version of an agent.
+      additionalProperties: false
+      required:
+        - version
+        - request_id
+      properties:
+        version:
+          $ref: '#/components/schemas/AgentVersionWithDefinition'
+          description: The saved version.
+        request_id:
+          type: string
+          description: Platform-generated request ID for support correlation.
     ChatInputMessage:
       type: object
       additionalProperties: false
