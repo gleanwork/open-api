@@ -2,7 +2,7 @@ openapi: 3.1.0
 info:
   version: '2026-04-01'
   title: Glean Platform API
-  x-source-commit-sha: 4848932c004ded44e431fe34f09b7e73431d1683
+  x-source-commit-sha: ef4d0cf435c2df07f160143e222b1df06ecdc4d7
 servers:
   - url: https://{domain}-be.glean.com/api
     variables:
@@ -682,6 +682,71 @@ paths:
           $ref: '#/components/responses/NotFound'
         '408':
           $ref: '#/components/responses/RequestTimeout'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+    post:
+      tags:
+        - Agents
+      summary: Create agent version
+      description: |
+        Save a complete agent as a named version without publishing it. The agent's published definition is unchanged. When the agent already has 50 saved versions, the oldest one is deleted. Requires permission to edit the agent.
+      operationId: platform-agents-create-version
+      x-glean-scopes:
+        legacy:
+          - AGENTS
+        platform:
+          - agents:write
+      x-visibility: Public
+      x-glean-sdk:
+        group: agents
+        method: createVersion
+      x-glean-release:
+        stage: beta
+        introduced: '2026-11-26'
+      x-codegen-request-body-name: payload
+      parameters:
+        - in: path
+          name: agent_id
+          description: ID of the agent to save a version of.
+          required: true
+          example: '{agent_id}'
+          schema:
+            type: string
+            minLength: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            example:
+              display_name: Stricter HR policy wording
+              agent:
+                name: HR Policy Agent
+                instructions: Answer only from the 2026 HR policy handbook.
+            schema:
+              $ref: '#/components/schemas/AgentVersionCreateRequest'
+      responses:
+        '201':
+          description: Agent version created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgentVersionGetResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '408':
+          $ref: '#/components/responses/RequestTimeout'
+        '413':
+          $ref: '#/components/responses/RequestTooLarge'
         '429':
           $ref: '#/components/responses/TooManyRequests'
         '500':
@@ -5991,6 +6056,23 @@ components:
         request_id:
           type: string
           description: Platform-generated request ID for support correlation.
+    AgentVersionCreateRequest:
+      type: object
+      description: Complete agent to save and the name of the version.
+      additionalProperties: false
+      required:
+        - display_name
+        - agent
+      properties:
+        display_name:
+          type: string
+          minLength: 1
+          maxLength: 255
+          description: Name of the version. Leading and trailing whitespace is removed.
+        agent:
+          $ref: '#/components/schemas/AgentCreateRequest'
+          description: |
+            Complete agent to save in the version, in the same shape as Create agent. Send every field, not only the changed ones; omitted fields are not copied from the agent. For example, omitting `glean_search_config` saves the version with Glean Search off, and omitting `model.auto_upgrade` applies its default. The version keeps the agent's `use_agent_identity`. Sending `true` for an agent that does not use its own identity returns 400.
     AgentVersionWithDefinition:
       description: A saved version of an agent and the complete agent it saved.
       allOf:
