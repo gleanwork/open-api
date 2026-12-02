@@ -2,8 +2,8 @@ openapi: 3.1.0
 info:
   version: "2026-04-01"
   title: Glean Platform API
-  x-source-commit-sha: 894b09f2b925120ad17dd335e9f0e4cb28698ad8
-  x-open-api-commit-sha: bde157d1e759558e3aad951a0cfaec5bd2356241
+  x-source-commit-sha: 757bf7a28335856e7bbcf3a12cbc4a1af33f1720
+  x-open-api-commit-sha: a5e8da4e7c71446ce7d6019f4ea2714e4d6070fd
 servers:
   - url: https://{instance}-be.glean.com
     variables:
@@ -77,7 +77,7 @@ paths:
         - Agents
       summary: Search agents
       description: |
-        Search agents available to the authenticated user by agent name.
+        Search agents available to the authenticated user by agent name. Results come one page at a time. When has_more is true, send next_cursor as cursor, with the same name, to get the next page.
       operationId: platform-agents-search
       x-glean-scopes:
         legacy:
@@ -5484,17 +5484,38 @@ components:
           type: string
           description: Case-insensitive substring to match against agent names. If omitted or empty, no name filter is applied.
           example: HR Policy Agent
+        page_size:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 100
+          description: Maximum number of agents to return. Defaults to 100. Maximum is 100.
+        cursor:
+          type: string
+          minLength: 1
+          description: |
+            Opaque pagination cursor from a previous response. Send the same name that the previous request used.
+          example: ""
     PlatformAgentsSearchResponse:
       type: object
       required:
         - agents
+        - has_more
         - request_id
       properties:
         agents:
           type: array
-          description: Agents matching the search request.
+          description: Agents on this page that match the search request.
           items:
             $ref: "#/components/schemas/PlatformAgent"
+        has_more:
+          type: boolean
+          description: Whether more matching agents are available after this page.
+        next_cursor:
+          type:
+            - string
+            - "null"
+          description: Opaque cursor for the next page; null or absent when has_more is false.
         request_id:
           type: string
           description: Platform-generated request ID for support correlation.
