@@ -2,7 +2,7 @@ openapi: 3.1.0
 info:
   version: '2026-04-01'
   title: Glean Platform API
-  x-source-commit-sha: 17eb3f6bb8af31ecc5556b5b08b6b9ee1b5f836c
+  x-source-commit-sha: 894b09f2b925120ad17dd335e9f0e4cb28698ad8
 servers:
   - url: https://{domain}-be.glean.com/api
     variables:
@@ -797,6 +797,61 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AgentVersionGetResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '408':
+          $ref: '#/components/responses/RequestTimeout'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+    delete:
+      tags:
+        - Agents
+      summary: Delete agent version
+      description: |
+        Delete a saved version of an agent. The agent itself is unchanged. Requires permission to edit the agent.
+      operationId: platform-agents-delete-version
+      x-glean-scopes:
+        legacy:
+          - AGENTS
+        platform:
+          - agents:write
+      x-visibility: Public
+      x-glean-sdk:
+        group: agents
+        method: deleteVersion
+      x-glean-release:
+        stage: beta
+        introduced: '2026-11-26'
+      parameters:
+        - in: path
+          name: agent_id
+          description: ID of the agent.
+          required: true
+          example: '{agent_id}'
+          schema:
+            type: string
+            minLength: 1
+        - in: path
+          name: version_id
+          description: Opaque ID of the agent version to delete, as returned by List agent versions.
+          required: true
+          example: '{version_id}'
+          schema:
+            type: string
+            minLength: 1
+      responses:
+        '204':
+          description: Agent version deleted.
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
