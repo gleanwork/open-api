@@ -2,7 +2,7 @@ openapi: 3.0.0
 info:
   version: 0.9.0
   title: Glean Client API
-  x-source-commit-sha: 0c49d16a3e12b2bc1b633fcb6f63c90afe08d937
+  x-source-commit-sha: 87da5f7dfdeb6af6a9af588155620ab77b464231
   description: |
     # Introduction
     These are the public APIs to enable implementing a custom client interface to the Glean system.
