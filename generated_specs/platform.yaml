@@ -2,8 +2,8 @@ openapi: 3.1.0
 info:
   version: "2026-04-01"
   title: Glean Platform API
-  x-source-commit-sha: 0c49d16a3e12b2bc1b633fcb6f63c90afe08d937
-  x-open-api-commit-sha: cb746e81904ce8596a6d235257ad253e71bca962
+  x-source-commit-sha: d604dcae20b95b61dc80508c8158c8495e9d5abd
+  x-open-api-commit-sha: b8bb6a4ee29cd1f690680504000cf4d96cacfcae
 servers:
   - url: https://{instance}-be.glean.com
     variables:
@@ -11567,6 +11567,8 @@ components:
         - CLOSED
         - COMMENT_ADDED
         - COMMENT_RESOLVED
+        - CALENDAR_GUEST_ADDED
+        - CALENDAR_GUEST_REMOVED
       x-enumDescriptions:
         CREATED: The document was created.
         UPDATED: The document was updated.
@@ -11585,6 +11587,8 @@ components:
         CLOSED: The item was closed.
         COMMENT_ADDED: A comment was added to the item.
         COMMENT_RESOLVED: A comment thread on the item was resolved.
+        CALENDAR_GUEST_ADDED: A guest was added to the calendar event.
+        CALENDAR_GUEST_REMOVED: A guest was removed from the calendar event.
       x-speakeasy-enum-descriptions:
         CREATED: The document was created.
         UPDATED: The document was updated.
@@ -11603,6 +11607,8 @@ components:
         CLOSED: The item was closed.
         COMMENT_ADDED: A comment was added to the item.
         COMMENT_RESOLVED: A comment thread on the item was resolved.
+        CALENDAR_GUEST_ADDED: A guest was added to the calendar event.
+        CALENDAR_GUEST_REMOVED: A guest was removed from the calendar event.
     PlatformTriggerEvent:
       type: object
       required:
