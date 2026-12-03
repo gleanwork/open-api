@@ -1,9 +1,9 @@
-speakeasyVersion: 1.813.1
+speakeasyVersion: 1.813.4
 sources:
     glean-api-specs:
         sourceNamespace: glean-api-specs
-        sourceRevisionDigest: sha256:209ff4023b355bc46766b6ac05507e03cd93cc2f70d4ca3e3b52719a8c0a6b7a
-        sourceBlobDigest: sha256:ff3ac6b4e8d37e513c7d5955ec0f9ecc62513c5c701585cc45c954f4c6e17332
+        sourceRevisionDigest: sha256:51b914a5a0cbf5ed05d3cea4e1e195d9f1034df8189fcc739bf8be6d849f6e06
+        sourceBlobDigest: sha256:2617fe1d85ec02c6ee95b16ffb01fd7ce9a905e74ba2e62c5e2ab01fdab6cc79
         tags:
             - latest
             - main
