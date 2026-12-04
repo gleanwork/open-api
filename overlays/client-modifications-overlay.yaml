@@ -359,3 +359,7 @@ actions:
   - target: $["components"]["schemas"]["ErrorInfo"]
     update:
       x-speakeasy-name-override: GleanDataError
+
+  - target: $["components"]["schemas"]["ChatMessageType"]
+    update:
+      x-speakeasy-name-override: MessageType
