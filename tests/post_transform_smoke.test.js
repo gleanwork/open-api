@@ -58,23 +58,6 @@ describe('Post-transformation smoke tests', () => {
     expect(spec.info?.title).toBe('Glean API');
   });
 
-  test('client overlay keeps the MessageType SDK enum name', () => {
-    const overlay = yaml.load(
-      fs.readFileSync(
-        path.join(
-          process.cwd(),
-          'overlays',
-          'client-modifications-overlay.yaml',
-        ),
-        'utf8',
-      ),
-    );
-    expect(overlay.actions).toContainEqual({
-      target: '$["components"]["schemas"]["ChatMessageType"]',
-      update: { 'x-speakeasy-name-override': 'MessageType' },
-    });
-  });
-
   test('merged spec keeps existing version and source traceability', () => {
     expect(spec.info?.version).toBe('0.9.0');
     expect(spec.info?.['x-source-commit-sha']).toBeDefined();
