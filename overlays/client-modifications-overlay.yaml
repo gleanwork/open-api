@@ -363,3 +363,7 @@ actions:
   - target: $["components"]["schemas"]["ChatMessageType"]
     update:
       x-speakeasy-name-override: MessageType
+
+  - target: $["components"]["schemas"]["ChatMessage"]["properties"]["messageType"]
+    update:
+      x-speakeasy-name-override: messageType
