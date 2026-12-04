@@ -2,8 +2,8 @@ openapi: 3.1.0
 info:
   version: "0.9.0"
   title: Glean API
-  x-source-commit-sha: 5b22c61faca7419e847c8ae41b265a3648374fe5
-  x-open-api-commit-sha: 887088723a67b285072f6192d61f1f7fb2b2d318
+  x-source-commit-sha: 9401f598f394b980387f7f88652e00b093000c65
+  x-open-api-commit-sha: 4e3ba4ee840bbcf172c4427f1108a44068355406
   description: |
     # Introduction
     In addition to the data sources that Glean has built-in support for, Glean also provides a REST API that enables customers to put arbitrary content in the search index. This is useful, for example, for doing permissions-aware search over content in internal tools that reside on-prem as well as for searching over applications that Glean does not currently support first class. In addition these APIs allow the customer to push organization data (people info, organization structure etc) into Glean.
@@ -21894,6 +21894,7 @@ components:
             HEADING: A heading message used to distinguish different sections of the holistic response.
             WARNING: A warning message to be shown to the user.
             SERVER_TOOL: A message used to for server-side tool auth/use, for request and response.
+          x-speakeasy-name-override: messageType
         hasMoreFragments:
           type: boolean
           description: Signals there are additional response fragments incoming.
