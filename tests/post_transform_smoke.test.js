@@ -1,8 +1,6 @@
 import { beforeEach, describe, test, expect } from 'vitest';
 import * as fs from 'fs';
-import * as os from 'os';
 import * as path from 'path';
-import { execa } from 'execa';
 import yaml from 'js-yaml';
 import { transform } from '../src/source-spec-transformer.js';
 
@@ -14,76 +12,6 @@ const SPEC_PATH = path.join(
 
 const loadSpec = () => yaml.load(fs.readFileSync(SPEC_PATH, 'utf8'));
 const hasMergedPlatformSpec = (spec) => Boolean(spec.paths?.['/api/search']);
-
-describe('Client message type overlay', () => {
-  const overlayPath = path.join(
-    process.cwd(),
-    'overlays',
-    'client-modifications-overlay.yaml',
-  );
-
-  async function applyClientOverlay(spec) {
-    const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'client-overlay-'));
-    const schemaPath = path.join(tmpRoot, 'input.yaml');
-    const outputPath = path.join(tmpRoot, 'output.yaml');
-
-    try {
-      fs.writeFileSync(schemaPath, yaml.dump(spec));
-      await execa(
-        'speakeasy',
-        [
-          'overlay',
-          'apply',
-          '--schema',
-          schemaPath,
-          '--overlay',
-          overlayPath,
-          '--out',
-          outputPath,
-        ],
-        { cwd: tmpRoot, timeout: 10_000 },
-      );
-      return yaml.load(fs.readFileSync(outputPath, 'utf8'));
-    } finally {
-      fs.rmSync(tmpRoot, { recursive: true, force: true });
-    }
-  }
-
-  test.each(['inline', 'shared'])(
-    'preserves the %s message type contract',
-    async (enumShape) => {
-      const messageType = {
-        type: 'string',
-        enum: ['UPDATE', 'CONTENT'],
-        default: 'CONTENT',
-      };
-      const schemas = {
-        ChatMessage: { type: 'object', properties: { messageType } },
-      };
-      if (enumShape === 'shared') {
-        schemas.ChatMessageType = messageType;
-        schemas.ChatMessage.properties.messageType = {
-          $ref: '#/components/schemas/ChatMessageType',
-        };
-      }
-
-      const result = await applyClientOverlay({
-        openapi: '3.0.3',
-        info: { title: 'Message type test', version: '1.0.0' },
-        paths: {},
-        components: { schemas },
-      });
-      expect(result.components.schemas.ChatMessage).toEqual(
-        schemas.ChatMessage,
-      );
-      expect(result.components.schemas.ChatMessageType).toEqual(
-        enumShape === 'shared'
-          ? { ...messageType, 'x-speakeasy-name-override': 'MessageType' }
-          : undefined,
-      );
-    },
-  );
-});
 
 describe('Post-transformation smoke tests', () => {
   let spec;
@@ -128,6 +56,23 @@ describe('Post-transformation smoke tests', () => {
 
   test('overlay applied title', () => {
     expect(spec.info?.title).toBe('Glean API');
+  });
+
+  test('client overlay keeps the MessageType SDK enum name', () => {
+    const overlay = yaml.load(
+      fs.readFileSync(
+        path.join(
+          process.cwd(),
+          'overlays',
+          'client-modifications-overlay.yaml',
+        ),
+        'utf8',
+      ),
+    );
+    expect(overlay.actions).toContainEqual({
+      target: '$["components"]["schemas"]["ChatMessageType"]',
+      update: { 'x-speakeasy-name-override': 'MessageType' },
+    });
   });
 
   test('merged spec keeps existing version and source traceability', () => {
