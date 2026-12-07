@@ -2,7 +2,7 @@ openapi: 3.0.0
 info:
   version: 0.9.0
   title: Glean API
-  x-source-commit-sha: b85435810ded302259428c19762ef620945fc8b9
+  x-source-commit-sha: 2c969351bc7b2d22eb96f39b842b6c2e0d1ed7f4
   description: |
     # Introduction
     In addition to the data sources that Glean has built-in support for, Glean also provides a REST API that enables customers to put arbitrary content in the search index. This is useful, for example, for doing permissions-aware search over content in internal tools that reside on-prem as well as for searching over applications that Glean does not currently support first class. In addition these APIs allow the customer to push organization data (people info, organization structure etc) into Glean.
@@ -22,7 +22,7 @@ info:
     These API clients provide type-safe, idiomatic interfaces for working with Glean IndexingAPIs in your language of choice.
   x-logo:
     url: https://app.glean.com/images/glean-text2.svg
-  x-open-api-commit-sha: 1e5db080a5f9080baa31967d0c2e6714a0913d0f
+  x-open-api-commit-sha: 382e7376b4812c1571bd4be6a9770e77082d2f91
   x-speakeasy-name: 'Glean API'
 servers:
   - url: https://{instance}-be.glean.com
