@@ -2,8 +2,8 @@ openapi: 3.1.0
 info:
   version: "2026-04-01"
   title: Glean Platform API
-  x-source-commit-sha: d8611f86dd780c8cad706a499adba7d8ea37f4b1
-  x-open-api-commit-sha: c2839f700c47261d8d05b54583d7ba8fb23506db
+  x-source-commit-sha: f0540f4ff02c16b6d753b9aa3e7d472846fa7b26
+  x-open-api-commit-sha: d1a671c9b5c3ed091489d708ca5420b081f67e1b
 servers:
   - url: https://{instance}-be.glean.com
     variables:
@@ -5573,7 +5573,7 @@ components:
       properties:
         results:
           type: array
-          description: Agents on this page that match the search request. Servers that predate this field send only agents, so read agents when results is absent. Becomes required when agents is removed.
+          description: Agents on this page that match the search request, ordered by created_at, oldest first, and then by agent_id. Servers that predate this field send only agents, so read agents when results is absent. Becomes required when agents is removed.
           items:
             $ref: "#/components/schemas/PlatformAgent"
         agents:

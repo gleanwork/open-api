@@ -2,7 +2,7 @@ openapi: 3.0.0
 info:
   version: 0.9.0
   title: Glean Client API
-  x-source-commit-sha: d8611f86dd780c8cad706a499adba7d8ea37f4b1
+  x-source-commit-sha: f0540f4ff02c16b6d753b9aa3e7d472846fa7b26
   description: |
     # Introduction
     These are the public APIs to enable implementing a custom client interface to the Glean system.
@@ -31,7 +31,7 @@ info:
     Determine the host you need to connect to. This will be the URL of the backend for your Glean deployment, for example, customer-be.glean.com
   x-logo:
     url: https://app.glean.com/images/glean-text2.svg
-  x-open-api-commit-sha: c2839f700c47261d8d05b54583d7ba8fb23506db
+  x-open-api-commit-sha: d1a671c9b5c3ed091489d708ca5420b081f67e1b
 servers:
   - url: https://{instance}-be.glean.com
     variables:

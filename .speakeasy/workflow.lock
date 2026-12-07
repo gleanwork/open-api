@@ -2,8 +2,8 @@ speakeasyVersion: 1.813.4
 sources:
     glean-api-specs:
         sourceNamespace: glean-api-specs
-        sourceRevisionDigest: sha256:1cdb13b17c71e956ad8ff47bd457b1ef0f83b9b5849c43dcedb702376c40c179
-        sourceBlobDigest: sha256:0e8b595d35f021ee775ecdab7218dd7f7ac0c050bff18de301af6732e3845dfd
+        sourceRevisionDigest: sha256:ad06803ae69f5178ee713fd0cf0fc8c4339c5d9c6ad1e2212a8da01913ea1ecb
+        sourceBlobDigest: sha256:229c96b7e6d01674d3d412f967fa2bdfd2adcf8828b96559da319c7fdc18f073
         tags:
             - latest
             - main
