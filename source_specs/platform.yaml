@@ -2,7 +2,7 @@ openapi: 3.1.0
 info:
   version: '2026-04-01'
   title: Glean Platform API
-  x-source-commit-sha: 605bd7ed571971c05f68a9c1b741b7ad8a0d7993
+  x-source-commit-sha: d8611f86dd780c8cad706a499adba7d8ea37f4b1
 servers:
   - url: https://{domain}-be.glean.com/api
     variables:
@@ -5427,11 +5427,23 @@ components:
         - has_more
         - request_id
       properties:
-        agents:
+        results:
           type: array
-          description: Agents on this page that match the search request.
+          description: Agents on this page that match the search request. Servers that predate this field send only agents, so read agents when results is absent. Becomes required when agents is removed.
           items:
             $ref: '#/components/schemas/Agent'
+        agents:
+          type: array
+          description: Deprecated. Use results, which has the same contents.
+          items:
+            $ref: '#/components/schemas/Agent'
+          deprecated: true
+          x-glean-release:
+            stage: deprecated
+            deprecation:
+              introduced: '2026-11-30'
+              message: Use results instead, which returns the same agents. results is the standard field for the items in Platform API list and search responses.
+              removal: '2027-07-15'
         has_more:
           type: boolean
           description: Whether more matching agents are available after this page.
