@@ -2,8 +2,8 @@ openapi: 3.1.0
 info:
   version: "0.9.0"
   title: Glean API
-  x-source-commit-sha: 9401f598f394b980387f7f88652e00b093000c65
-  x-open-api-commit-sha: 4e3ba4ee840bbcf172c4427f1108a44068355406
+  x-source-commit-sha: d8611f86dd780c8cad706a499adba7d8ea37f4b1
+  x-open-api-commit-sha: c2839f700c47261d8d05b54583d7ba8fb23506db
   description: |
     # Introduction
     In addition to the data sources that Glean has built-in support for, Glean also provides a REST API that enables customers to put arbitrary content in the search index. This is useful, for example, for doing permissions-aware search over content in internal tools that reside on-prem as well as for searching over applications that Glean does not currently support first class. In addition these APIs allow the customer to push organization data (people info, organization structure etc) into Glean.
@@ -11046,11 +11046,24 @@ components:
         - has_more
         - request_id
       properties:
-        agents:
+        results:
           type: array
-          description: Agents on this page that match the search request.
+          description: Agents on this page that match the search request. Servers that predate this field send only agents, so read agents when results is absent. Becomes required when agents is removed.
           items:
             $ref: "#/components/schemas/PlatformAgent"
+        agents:
+          type: array
+          description: Deprecated. Use results, which has the same contents.
+          items:
+            $ref: "#/components/schemas/PlatformAgent"
+          deprecated: true
+          x-glean-release:
+            stage: deprecated
+            deprecation:
+              introduced: "2026-11-30"
+              message: Use results instead, which returns the same agents. results is the standard field for the items in Platform API list and search responses.
+              removal: "2027-07-15"
+          x-speakeasy-deprecation-message: "Deprecated on 2026-11-30, removal scheduled for 2027-07-15: Use results instead, which returns the same agents. results is the standard field for the items in Platform API list and search responses."
         has_more:
           type: boolean
           description: Whether more matching agents are available after this page.
