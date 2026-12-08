@@ -2,8 +2,8 @@ openapi: 3.1.0
 info:
   version: "2026-04-01"
   title: Glean Platform API
-  x-source-commit-sha: d5580295b577b34101433b701afeb9a0d3106cf2
-  x-open-api-commit-sha: 080461e136b0c3e371e1fed6cafbe56dfc1fb424
+  x-source-commit-sha: 611a7d0b8b3dfb8f16a0364cf9402a70d4cc2636
+  x-open-api-commit-sha: 08c029314dc5d504b3087ad989d29ebd6d433d2e
 servers:
   - url: https://{instance}-be.glean.com
     variables:
@@ -6021,12 +6021,13 @@ components:
           type: array
           minItems: 1
           description: |
-            Messages to pass to the agent. When provided, the array MUST contain at least one message and each message MUST specify a valid `role` and non-empty `content`.
+            Messages to pass to the agent, ordered from oldest to newest, so the last message is the most recent. When provided, the array MUST contain at least one message and each message MUST specify a valid `role` and non-empty `content`. Messages other than `USER` messages cannot be combined with `metadata.chat_session_id`. The most recent message should be a `USER` message.
           items:
             $ref: "#/components/schemas/PlatformMessage"
         metadata:
           type: object
-          description: Metadata to pass to the agent.
+          description: |
+            Metadata to pass to the agent. Set `chat_session_id` to a value returned in a previous run's `metadata` to continue that conversation; it accepts only `USER` messages and is not supported in DURABLE mode.
           additionalProperties: true
         stream:
           type: boolean
@@ -6059,14 +6060,17 @@ components:
             $ref: "#/components/schemas/PlatformMessage"
         metadata:
           type: object
-          description: Metadata passed to the agent.
+          description: |
+            Metadata passed to the agent. Successful or paused runs started without conversation history return `chat_session_id`, which a later run can pass in its metadata to continue the conversation.
           additionalProperties: true
     PlatformAgentExecutionStatus:
       type: string
-      description: Status of the agent run.
+      description: |
+        Status of the agent run. `requires_input` means the run paused for user input; continue it by creating a run with `USER` messages and this run's `metadata.chat_session_id`. Tool approval pauses require DURABLE execution.
       enum:
         - error
         - success
+        - requires_input
     PlatformAgentRun:
       allOf:
         - $ref: "#/components/schemas/PlatformAgentRunCreate"
@@ -6085,7 +6089,7 @@ components:
           $ref: "#/components/schemas/PlatformAgentRun"
         messages:
           type: array
-          description: Messages returned by the completed run.
+          description: Messages returned by the run.
           items:
             $ref: "#/components/schemas/PlatformMessage"
         request_id:
