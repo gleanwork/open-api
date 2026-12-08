@@ -2,7 +2,7 @@ openapi: 3.1.0
 info:
   version: '2026-04-01'
   title: Glean Platform API
-  x-source-commit-sha: 11ae155a49a1de94cf7fd473079767a8c1028ca3
+  x-source-commit-sha: 611a7d0b8b3dfb8f16a0364cf9402a70d4cc2636
 servers:
   - url: https://{domain}-be.glean.com/api
     variables:
@@ -5876,12 +5876,13 @@ components:
           type: array
           minItems: 1
           description: |
-            Messages to pass to the agent. When provided, the array MUST contain at least one message and each message MUST specify a valid `role` and non-empty `content`.
+            Messages to pass to the agent, ordered from oldest to newest, so the last message is the most recent. When provided, the array MUST contain at least one message and each message MUST specify a valid `role` and non-empty `content`. Messages other than `USER` messages cannot be combined with `metadata.chat_session_id`. The most recent message should be a `USER` message.
           items:
             $ref: '#/components/schemas/Message'
         metadata:
           type: object
-          description: Metadata to pass to the agent.
+          description: |
+            Metadata to pass to the agent. Set `chat_session_id` to a value returned in a previous run's `metadata` to continue that conversation; it accepts only `USER` messages and is not supported in DURABLE mode.
           additionalProperties: true
         stream:
           type: boolean
@@ -5914,14 +5915,17 @@ components:
             $ref: '#/components/schemas/Message'
         metadata:
           type: object
-          description: Metadata passed to the agent.
+          description: |
+            Metadata passed to the agent. Successful or paused runs started without conversation history return `chat_session_id`, which a later run can pass in its metadata to continue the conversation.
           additionalProperties: true
     AgentExecutionStatus:
       type: string
-      description: Status of the agent run.
+      description: |
+        Status of the agent run. `requires_input` means the run paused for user input; continue it by creating a run with `USER` messages and this run's `metadata.chat_session_id`. Tool approval pauses require DURABLE execution.
       enum:
         - error
         - success
+        - requires_input
     AgentRun:
       allOf:
         - $ref: '#/components/schemas/AgentRunCreate'
@@ -5940,7 +5944,7 @@ components:
           $ref: '#/components/schemas/AgentRun'
         messages:
           type: array
-          description: Messages returned by the completed run.
+          description: Messages returned by the run.
           items:
             $ref: '#/components/schemas/Message'
         request_id:
