@@ -2,7 +2,7 @@ openapi: 3.1.0
 info:
   version: '2026-04-01'
   title: Glean Platform API
-  x-source-commit-sha: e24069d603f39022ff696e2b0bbabbc17c72ec80
+  x-source-commit-sha: 8c18fe3765f6a07f15fa699fc0379b48c71a7eb8
 servers:
   - url: https://{domain}-be.glean.com/api
     variables:
@@ -30,8 +30,7 @@ paths:
         group: agents
         method: create
       x-glean-release:
-        stage: beta
-        introduced: '2026-11-18'
+        stage: ga
       x-codegen-request-body-name: payload
       requestBody:
         required: true
@@ -190,8 +189,7 @@ paths:
         group: agents
         method: update
       x-glean-release:
-        stage: beta
-        introduced: '2026-11-18'
+        stage: ga
       x-codegen-request-body-name: payload
       parameters:
         - in: path
@@ -256,8 +254,7 @@ paths:
         group: agents
         method: delete
       x-glean-release:
-        stage: beta
-        introduced: '2026-11-18'
+        stage: ga
       parameters:
         - in: path
           name: agent_id
@@ -359,8 +356,7 @@ paths:
           - agents:run
       x-visibility: Public
       x-glean-release:
-        stage: beta
-        introduced: '2026-12-01'
+        stage: ga
       x-glean-sdk:
         group: agents
         method: listRuns
@@ -707,8 +703,7 @@ paths:
         group: agents
         method: listVersions
       x-glean-release:
-        stage: beta
-        introduced: '2026-11-26'
+        stage: ga
       parameters:
         - in: path
           name: agent_id
@@ -774,8 +769,7 @@ paths:
         group: agents
         method: createVersion
       x-glean-release:
-        stage: beta
-        introduced: '2026-11-26'
+        stage: ga
       x-codegen-request-body-name: payload
       parameters:
         - in: path
@@ -840,8 +834,7 @@ paths:
         group: agents
         method: getVersion
       x-glean-release:
-        stage: beta
-        introduced: '2026-11-26'
+        stage: ga
       parameters:
         - in: path
           name: agent_id
@@ -899,8 +892,7 @@ paths:
         group: agents
         method: deleteVersion
       x-glean-release:
-        stage: beta
-        introduced: '2026-11-26'
+        stage: ga
       parameters:
         - in: path
           name: agent_id
