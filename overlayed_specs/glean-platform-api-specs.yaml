@@ -2,8 +2,8 @@ openapi: 3.1.0
 info:
   version: "2026-04-01"
   title: Glean Platform API
-  x-source-commit-sha: e24069d603f39022ff696e2b0bbabbc17c72ec80
-  x-open-api-commit-sha: 8b1ba46ad5508fe4ccb4fb60019f68bb93d6c701
+  x-source-commit-sha: 8c18fe3765f6a07f15fa699fc0379b48c71a7eb8
+  x-open-api-commit-sha: 2a1eafbc31ca9407215ad295c5aa3ef8f31a7183
 servers:
   - url: https://{instance}-be.glean.com
     variables:
@@ -28,8 +28,7 @@ paths:
           - agents:write
       x-visibility: Public
       x-glean-release:
-        stage: beta
-        introduced: "2026-11-18"
+        stage: ga
       x-codegen-request-body-name: payload
       requestBody:
         required: true
@@ -185,8 +184,7 @@ paths:
           - agents:write
       x-visibility: Public
       x-glean-release:
-        stage: beta
-        introduced: "2026-11-18"
+        stage: ga
       x-codegen-request-body-name: payload
       parameters:
         - in: path
@@ -250,8 +248,7 @@ paths:
           - agents:write
       x-visibility: Public
       x-glean-release:
-        stage: beta
-        introduced: "2026-11-18"
+        stage: ga
       parameters:
         - in: path
           name: agent_id
@@ -354,8 +351,7 @@ paths:
           - agents:run
       x-visibility: Public
       x-glean-release:
-        stage: beta
-        introduced: "2026-12-01"
+        stage: ga
       parameters:
         - in: path
           name: agent_id
@@ -688,8 +684,7 @@ paths:
           - agents:read
       x-visibility: Public
       x-glean-release:
-        stage: beta
-        introduced: "2026-11-26"
+        stage: ga
       parameters:
         - in: path
           name: agent_id
@@ -754,8 +749,7 @@ paths:
           - agents:write
       x-visibility: Public
       x-glean-release:
-        stage: beta
-        introduced: "2026-11-26"
+        stage: ga
       x-codegen-request-body-name: payload
       parameters:
         - in: path
@@ -819,8 +813,7 @@ paths:
           - agents:read
       x-visibility: Public
       x-glean-release:
-        stage: beta
-        introduced: "2026-11-26"
+        stage: ga
       parameters:
         - in: path
           name: agent_id
@@ -877,8 +870,7 @@ paths:
           - agents:write
       x-visibility: Public
       x-glean-release:
-        stage: beta
-        introduced: "2026-11-26"
+        stage: ga
       parameters:
         - in: path
           name: agent_id
