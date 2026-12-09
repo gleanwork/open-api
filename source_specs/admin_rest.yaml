@@ -2,7 +2,7 @@ openapi: 3.0.0
 info:
   version: 0.9.0
   title: Glean Rest Admin API
-  x-source-commit-sha: c8155af1690c6bb2efd699ce241fc536896608ab
+  x-source-commit-sha: 303c596b11d596ab5d6a3d14e2e912d6b145a861
   description: |
     # Introduction
     These are all the APIs exposed to the users through an auth token to utilize certain admin
