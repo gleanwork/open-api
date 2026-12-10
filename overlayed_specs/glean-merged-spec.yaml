@@ -2,8 +2,8 @@ openapi: 3.1.0
 info:
   version: "0.9.0"
   title: Glean API
-  x-source-commit-sha: c219369a970438e132540dcda53328565db0639d
-  x-open-api-commit-sha: daae685733d579442e3b9475f752a3ad73cd0212
+  x-source-commit-sha: c546ef200317229205f9897806305b394e2fbaf6
+  x-open-api-commit-sha: 5e77d5ae65eb3d63beaf0e7897685b3e68378229
   description: |
     # Introduction
     In addition to the data sources that Glean has built-in support for, Glean also provides a REST API that enables customers to put arbitrary content in the search index. This is useful, for example, for doing permissions-aware search over content in internal tools that reside on-prem as well as for searching over applications that Glean does not currently support first class. In addition these APIs allow the customer to push organization data (people info, organization structure etc) into Glean.
@@ -9951,6 +9951,140 @@ paths:
         stage: ga
       x-speakeasy-group: client.governance.data.findings
       x-speakeasy-name-override: delete
+  /rest/api/v1/agents/guardrails/violations/exports:
+    post:
+      operationId: createguardrailsviolationsexport
+      summary: Creates guardrails violations export
+      description: |
+        Creates a new guardrails violations export job. Returns immediately with status PENDING; poll GET /agents/guardrails/violations/exports/{id} until the job reaches a terminal state, then download the file.
+      tags:
+        - Governance
+      security:
+        - APIToken: []
+      requestBody:
+        content:
+          application/json; charset=UTF-8:
+            schema:
+              $ref: '#/components/schemas/ExportGuardrailsViolationsRequest'
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GuardrailsViolationsExport'
+        "400":
+          description: Invalid request (e.g. unknown filter field, invalid date range, missing file name).
+        "403":
+          description: Permissions error
+        "409":
+          description: |
+            Another export is already PENDING or IN_PROGRESS. Run one export at a time and wait for the active export to complete before creating a new one. The check is best-effort, so near-simultaneous create requests may both be accepted.
+        "500":
+          description: Internal error
+      x-visibility: Public
+      x-glean-release:
+        stage: ga
+      x-speakeasy-group: client.agents.guardrails.violations
+      x-speakeasy-name-override: create
+    get:
+      operationId: listguardrailsviolationsexports
+      summary: Lists guardrails violations exports
+      description: Lists all guardrails violations exports ordered by start time descending.
+      tags:
+        - Governance
+      security:
+        - APIToken: []
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListGuardrailsViolationsExportsResponse'
+        "403":
+          description: Permissions error
+        "500":
+          description: Internal error
+      x-visibility: Public
+      x-glean-release:
+        stage: ga
+      x-speakeasy-group: client.agents.guardrails.violations
+      x-speakeasy-name-override: list
+  /rest/api/v1/agents/guardrails/violations/exports/{id}:
+    get:
+      operationId: getguardrailsviolationsexport
+      summary: Gets guardrails violations export
+      description: Gets export metadata and polls the job status.
+      tags:
+        - Governance
+      security:
+        - APIToken: []
+      parameters:
+        - name: id
+          in: path
+          description: The ID of the export to fetch.
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GuardrailsViolationsExport'
+        "403":
+          description: Permissions error
+        "404":
+          description: Export not found
+        "500":
+          description: Internal error
+      x-visibility: Public
+      x-glean-release:
+        stage: ga
+      x-speakeasy-group: client.agents.guardrails.violations
+      x-speakeasy-name-override: retrieve
+  /rest/api/v1/agents/guardrails/violations/exports/{id}/download:
+    get:
+      operationId: downloadguardrailsviolationsexport
+      summary: Downloads guardrails violations export
+      description: Downloads the completed export file as an NDJSON stream (one violation per line).
+      tags:
+        - Governance
+      security:
+        - APIToken: []
+      parameters:
+        - name: id
+          in: path
+          description: The ID of the export to download.
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: NDJSON export file.
+          content:
+            application/x-ndjson:
+              schema:
+                type: string
+                description: NDJSON stream of exported guardrails violations, one JSON object per line.
+        "403":
+          description: Permissions error
+        "404":
+          description: Export not found
+        "409":
+          description: Export job is in a terminal FAILED state — no file was generated.
+        "412":
+          description: Export not ready for download (status is PENDING or IN_PROGRESS).
+        "500":
+          description: Internal error
+      x-visibility: Public
+      x-glean-release:
+        stage: ga
+      x-speakeasy-group: client.agents.guardrails.violations
+      x-speakeasy-name-override: download
   /rest/api/v1/configure/datasources/{datasourceId}/instances/{instanceId}:
     get:
       operationId: getDatasourceInstanceConfiguration
@@ -12014,7 +12148,7 @@ components:
             Continue an existing stored conversation. Incompatible with message-array `input` and with `store: false`.
         model:
           description: |
-            Model for this turn, matched exactly to an id from GET /api/models. When GET /api/models reports `endpoints.chat` for the model, `POST /api/chat` does not reject this value at `/model`, except across a deployment change. Other request checks still apply. The model is requested, not guaranteed: deployment configuration can still run the turn on a different model.
+            Model for this turn, matched exactly to an id from GET /api/models. When GET /api/models reports `endpoints.chat` for the model, `POST /api/chat` does not reject this value at `/model`, except across a deployment change. Other request checks still apply. The model is requested, not guaranteed: deployment configuration can still run the turn on a different model. With a `JSON_SCHEMA` text format, `model` is required, and the turn runs on this model or is rejected at `/text/format`.
           x-glean-release:
             stage: beta
             introduced: "2026-10-07"
@@ -12375,7 +12509,7 @@ components:
       type: object
       additionalProperties: false
       description: |
-        The model is usable with Platform chat, and `POST /api/chat` accepts it as `model`. When `chat` is present, `POST /api/chat` does not reject the model at `/model`, except across a deployment change. Other request checks still apply, and the access check runs before the model check. Acceptance does not guarantee which model runs: deployment configuration can still run the turn on a different model, and agent routing and expert handoffs can delegate parts of a turn.
+        The model is usable with Platform chat, and `POST /api/chat` accepts it as `model`. When `chat` is present, `POST /api/chat` does not reject the model at `/model`, except across a deployment change. Other request checks still apply, and the access check runs before the model check. Acceptance does not guarantee which model runs: deployment configuration can still run the turn on a different model, and agent routing and expert handoffs can delegate parts of a turn. With a `JSON_SCHEMA` text format, the turn runs on the selected model or is rejected at `/text/format`, and experts are not used.
       required:
         - reasoning_efforts
       properties:
@@ -18694,7 +18828,6 @@ components:
         - person
       description: Metadata about the relationship of a person to a team.
     TeamEmail:
-      type: object
       properties:
         email:
           type: string
@@ -18702,12 +18835,15 @@ components:
           description: An email address
         type:
           type: string
-          description: An enum of `PRIMARY`, `SECONDARY`, `ONCALL`, `OTHER`
+          enum:
+            - PRIMARY
+            - SECONDARY
+            - ONCALL
+            - OTHER
           default: OTHER
-      required:
-        - email
-        - type
-      description: Information about a team's email
+        isUserGenerated:
+          type: boolean
+          description: true iff the email was manually added by a user from within Glean (aka not from the original data source)
     CustomFieldValueStr:
       properties:
         strText:
@@ -28436,6 +28572,130 @@ components:
           items:
             type: string
           description: List of field names to exclude from the export
+    AgentGuardrailsViolationFilters:
+      type: object
+      properties:
+        agentFilters:
+          type: array
+          items:
+            type: string
+        policyFilters:
+          type: array
+          items:
+            type: string
+        actionFilters:
+          type: array
+          items:
+            type: string
+        sourceFilters:
+          type: array
+          items:
+            type: string
+        userFilters:
+          type: array
+          items:
+            type: string
+        statusFilters:
+          type: array
+          items:
+            type: string
+        severityFilters:
+          type: array
+          items:
+            type: string
+        assigneeFilters:
+          type: array
+          items:
+            type: string
+        fabricOauthClientFilters:
+          type: array
+          items:
+            type: string
+          description: |
+            OAuth client IDs of the LLM Fabric callers to filter on. Matches on the stable `client_id`; the corresponding `client_name` is display-only. Include the `Others` option id to also match violations with no OAuth client, such as requests authenticated with a personal or API token.
+        fabricClientAppFilters:
+          type: array
+          items:
+            type: string
+          description: |
+            LLM Fabric client apps (e.g. Cursor, Claude Code) to filter on. Include the `Others` option id to also match violations with no detected app.
+        timeFilter:
+          type: object
+          properties:
+            from:
+              type: string
+              format: date-time
+              description: Start timestamp
+            to:
+              type: string
+              format: date-time
+              description: End timestamp
+      description: |
+        Filter criteria for guardrails violations. Each category accepts a list of string IDs. Unknown filter fields are rejected with HTTP 400.
+    GuardrailsViolationsExport:
+      type: object
+      properties:
+        id:
+          type: string
+          description: Unique identifier for the export job.
+        fileName:
+          type: string
+          description: |
+            Name of the export, as supplied at creation, without any extension. The `.jsonl` extension is appended only to the download file name, not to this stored value.
+        status:
+          type: string
+          enum:
+            - PENDING
+            - IN_PROGRESS
+            - COMPLETED
+            - FAILED
+          description: Current lifecycle state of the export job.
+        startTime:
+          type: string
+          format: date-time
+          description: Timestamp when the export job was created.
+        endTime:
+          type: string
+          format: date-time
+          description: |
+            Timestamp when the export reached a terminal state (COMPLETED or FAILED). Null while the job is still PENDING or IN_PROGRESS.
+        sizeBytes:
+          type: integer
+          format: int64
+          description: Size of the exported file in bytes. Populated only after a successful upload.
+        createdBy:
+          $ref: '#/components/schemas/Person'
+          description: Sparse person object for the caller who initiated the export.
+        filters:
+          $ref: '#/components/schemas/AgentGuardrailsViolationFilters'
+    ListGuardrailsViolationsExportsResponse:
+      type: object
+      properties:
+        exports:
+          type: array
+          items:
+            $ref: '#/components/schemas/GuardrailsViolationsExport'
+          description: List of export jobs ordered by startTime descending.
+    ExportGuardrailsViolationsRequest:
+      type: object
+      properties:
+        filters:
+          $ref: '#/components/schemas/AgentGuardrailsViolationFilters'
+        fileName:
+          type: string
+          description: |
+            Name for the export, without the `.jsonl` extension. Stored as-is; the `.jsonl` extension is appended only to the download file name at download time.
+        includeFields:
+          type: array
+          items:
+            type: string
+          minItems: 1
+          description: |
+            Names of fields to write to each NDJSON row. Omit to export every available field; pass an explicit list to narrow the output. An empty list is rejected with HTTP 400.
+      required:
+        - fileName
+      description: |
+        Request body to initiate a guardrails violations export. Uses the same filter criteria as the guardrails violations list. Omit filters to export all violations.
     ConfigurationValue:
       type: object
       properties:
