@@ -2,8 +2,8 @@ openapi: 3.1.0
 info:
   version: "2026-04-01"
   title: Glean Platform API
-  x-source-commit-sha: 8c18fe3765f6a07f15fa699fc0379b48c71a7eb8
-  x-open-api-commit-sha: 2a1eafbc31ca9407215ad295c5aa3ef8f31a7183
+  x-source-commit-sha: 6b98753c53cb13ef3057968f761c0c7bde9285ee
+  x-open-api-commit-sha: 931198a6a1d580f9daf38099f5428f931e05a3b4
 servers:
   - url: https://{instance}-be.glean.com
     variables:
@@ -145,6 +145,16 @@ paths:
           schema:
             type: string
             minLength: 1
+        - in: query
+          name: state
+          description: |
+            Which version of the agent to return, case-insensitive. `DRAFT` returns the working draft if it exists and the caller can edit it, and otherwise the published version. Editors get a never-published agent's draft with either value. Has no effect when the response includes only the agent summary.
+          schema:
+            type: string
+            enum:
+              - PUBLISHED
+              - DRAFT
+            default: PUBLISHED
       responses:
         "200":
           description: Successful response.
@@ -175,7 +185,7 @@ paths:
         - Agents
       summary: Update agent
       description: |
-        Update an agent. Supplied fields replace their saved values, and omitted fields are kept. Updates to a published agent are published. Updates to a draft agent stay in its draft until `draft` is false.
+        Update an agent. Draft saves use the working draft, or the published definition if no draft exists. Publishing uses the published definition, or the draft of a never-published agent, and replaces the working draft with the result. Omitted fields are kept from the selected version. Returns the saved definition.
       operationId: platform-agents-update
       x-glean-scopes:
         legacy:
@@ -5596,12 +5606,13 @@ components:
       type: object
       additionalProperties: false
       description: |
-        Agent fields to change. At least one field is required. Each supplied field replaces its saved value, and arrays and objects are replaced whole. Omitted fields keep their saved values. Send an empty string or array to clear a field, `{}` to clear `channels` or reset `model` to defaults, and `null` to turn off Glean Search. `use_agent_identity` is set at creation and cannot be changed.
+        Agent fields to change. At least one field is required. Each supplied field replaces its saved value, and arrays and objects are replaced whole. Omitted fields keep their saved values. Send an empty string or array to clear a field where allowed, `{}` to clear `channels` or reset `model` to defaults, and `null` to turn off Glean Search. `use_agent_identity` is set at creation and cannot be changed.
       example:
         instructions: Answer questions using the latest HR policies.
       properties:
         name:
           type: string
+          minLength: 1
           description: Human-readable name.
         description:
           type: string
@@ -5661,7 +5672,7 @@ components:
         draft:
           type: boolean
           description: |
-            Whether the update is saved as an unpublished draft. Defaults to the agent's current state. `false` publishes a draft agent. `true` isn't allowed for a published agent.
+            Set true to save the update as a draft or false to publish the update. If omitted, never-published agents stay in draft and previously published agents are published.
     PlatformActionSummary:
       type: object
       required:
