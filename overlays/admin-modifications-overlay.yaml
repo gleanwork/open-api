@@ -65,6 +65,24 @@ actions:
       x-speakeasy-group: client.governance.data.findings
       x-speakeasy-name-override: delete
 
+  # Agent guardrails violations exports
+  - target: $["paths"]["/rest/api/v1/agents/guardrails/violations/exports"]["get"]
+    update:
+      x-speakeasy-group: client.agents.guardrails.violations
+      x-speakeasy-name-override: list
+  - target: $["paths"]["/rest/api/v1/agents/guardrails/violations/exports"]["post"]
+    update:
+      x-speakeasy-group: client.agents.guardrails.violations
+      x-speakeasy-name-override: create
+  - target: $["paths"]["/rest/api/v1/agents/guardrails/violations/exports/{id}"]["get"]
+    update:
+      x-speakeasy-group: client.agents.guardrails.violations
+      x-speakeasy-name-override: retrieve
+  - target: $["paths"]["/rest/api/v1/agents/guardrails/violations/exports/{id}/download"]["get"]
+    update:
+      x-speakeasy-group: client.agents.guardrails.violations
+      x-speakeasy-name-override: download
+
   # Datasource configuration & credentials (admin)
   - target: $["paths"]["/rest/api/v1/configure/datasources/{datasourceId}/instances/{instanceId}"]["get"]
     update:
