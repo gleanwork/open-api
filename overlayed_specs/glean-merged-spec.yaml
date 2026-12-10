@@ -2,8 +2,8 @@ openapi: 3.1.0
 info:
   version: "0.9.0"
   title: Glean API
-  x-source-commit-sha: c546ef200317229205f9897806305b394e2fbaf6
-  x-open-api-commit-sha: 5e77d5ae65eb3d63beaf0e7897685b3e68378229
+  x-source-commit-sha: c98627332a734a861dfa15b5fbc4354a9e0408da
+  x-open-api-commit-sha: dcf61a965ab547ef4e222989efc80066193790e8
   description: |
     # Introduction
     In addition to the data sources that Glean has built-in support for, Glean also provides a REST API that enables customers to put arbitrary content in the search index. This is useful, for example, for doing permissions-aware search over content in internal tools that reside on-prem as well as for searching over applications that Glean does not currently support first class. In addition these APIs allow the customer to push organization data (people info, organization structure etc) into Glean.
@@ -21960,60 +21960,6 @@ components:
               $ref: '#/components/schemas/ServerToolResponse'
               description: response corresponding to the server tool request.
       description: A typed fragment within a chat message that carries text or structured content such as citations, actions, and tool output.
-    ChatMessageType:
-      type: string
-      enum:
-        - UPDATE
-        - CONTENT
-        - CONTEXT
-        - CONTROL
-        - CONTROL_START
-        - CONTROL_FINISH
-        - CONTROL_CANCEL
-        - CONTROL_RETRY
-        - CONTROL_UNKNOWN
-        - DEBUG
-        - DEBUG_EXTERNAL
-        - ERROR
-        - HEADING
-        - WARNING
-        - SERVER_TOOL
-      description: Semantic type of a chat message.
-      default: CONTENT
-      x-include-enum-class-prefix: true
-      x-enumDescriptions:
-        UPDATE: An intermediate state message for progress updates.
-        CONTENT: A user query or response message.
-        CONTEXT: A message providing context in addition to the user query.
-        CONTROL: Control signal for message streaming.
-        CONTROL_START: Control signal indicating the start of a message stream.
-        CONTROL_FINISH: Control signal indicating the end of a message stream.
-        CONTROL_CANCEL: Control signal indicating the message stream was cancelled.
-        CONTROL_RETRY: Indicates the message streaming needed to be retried.
-        CONTROL_UNKNOWN: Fallback control signal for unrecognized control types.
-        DEBUG: A debug message. Strictly used internally.
-        DEBUG_EXTERNAL: A debug message to be used while debugging Action creation.
-        ERROR: A message that describes an error while processing the request.
-        HEADING: A heading message used to distinguish different sections of the holistic response.
-        WARNING: A warning message to be shown to the user.
-        SERVER_TOOL: A message used to for server-side tool auth/use, for request and response.
-      x-speakeasy-enum-descriptions:
-        UPDATE: An intermediate state message for progress updates.
-        CONTENT: A user query or response message.
-        CONTEXT: A message providing context in addition to the user query.
-        CONTROL: Control signal for message streaming.
-        CONTROL_START: Control signal indicating the start of a message stream.
-        CONTROL_FINISH: Control signal indicating the end of a message stream.
-        CONTROL_CANCEL: Control signal indicating the message stream was cancelled.
-        CONTROL_RETRY: Indicates the message streaming needed to be retried.
-        CONTROL_UNKNOWN: Fallback control signal for unrecognized control types.
-        DEBUG: A debug message. Strictly used internally.
-        DEBUG_EXTERNAL: A debug message to be used while debugging Action creation.
-        ERROR: A message that describes an error while processing the request.
-        HEADING: A heading message used to distinguish different sections of the holistic response.
-        WARNING: A warning message to be shown to the user.
-        SERVER_TOOL: A message used to for server-side tool auth/use, for request and response.
-      x-speakeasy-name-override: MessageType
     ChatMessage:
       properties:
         agentConfig:
@@ -22057,9 +22003,8 @@ components:
           type: string
           description: Opaque tracking token generated server-side.
         messageType:
-          $ref: '#/components/schemas/ChatMessageType'
+          $ref: '#/components/schemas/MessageType'
           description: Semantically groups content of a certain type. It can be used for purposes such as differential UI treatment. USER authored messages should be of type CONTENT and do not need `messageType` specified.
-          x-speakeasy-name-override: messageType
         hasMoreFragments:
           type: boolean
           description: Signals there are additional response fragments incoming.
@@ -28822,6 +28767,59 @@ components:
           description: >-
             If set, response lines will be streamed one-by-one as they become available. Each will be a ChatResponse, formatted as JSON, and separated by a new line. If false, the entire response will be returned at once. Note that if this is set and the model being used does not support streaming, the model's response will not be streamed, but other messages from the endpoint still will be.
           default: true
+    MessageType:
+      type: string
+      enum:
+        - UPDATE
+        - CONTENT
+        - CONTEXT
+        - CONTROL
+        - CONTROL_START
+        - CONTROL_FINISH
+        - CONTROL_CANCEL
+        - CONTROL_RETRY
+        - CONTROL_UNKNOWN
+        - DEBUG
+        - DEBUG_EXTERNAL
+        - ERROR
+        - HEADING
+        - WARNING
+        - SERVER_TOOL
+      description: Semantic type of a chat message.
+      default: CONTENT
+      x-include-enum-class-prefix: true
+      x-enumDescriptions:
+        UPDATE: An intermediate state message for progress updates.
+        CONTENT: A user query or response message.
+        CONTEXT: A message providing context in addition to the user query.
+        CONTROL: Control signal for message streaming.
+        CONTROL_START: Control signal indicating the start of a message stream.
+        CONTROL_FINISH: Control signal indicating the end of a message stream.
+        CONTROL_CANCEL: Control signal indicating the message stream was cancelled.
+        CONTROL_RETRY: Indicates the message streaming needed to be retried.
+        CONTROL_UNKNOWN: Fallback control signal for unrecognized control types.
+        DEBUG: A debug message. Strictly used internally.
+        DEBUG_EXTERNAL: A debug message to be used while debugging Action creation.
+        ERROR: A message that describes an error while processing the request.
+        HEADING: A heading message used to distinguish different sections of the holistic response.
+        WARNING: A warning message to be shown to the user.
+        SERVER_TOOL: A message used to for server-side tool auth/use, for request and response.
+      x-speakeasy-enum-descriptions:
+        UPDATE: An intermediate state message for progress updates.
+        CONTENT: A user query or response message.
+        CONTEXT: A message providing context in addition to the user query.
+        CONTROL: Control signal for message streaming.
+        CONTROL_START: Control signal indicating the start of a message stream.
+        CONTROL_FINISH: Control signal indicating the end of a message stream.
+        CONTROL_CANCEL: Control signal indicating the message stream was cancelled.
+        CONTROL_RETRY: Indicates the message streaming needed to be retried.
+        CONTROL_UNKNOWN: Fallback control signal for unrecognized control types.
+        DEBUG: A debug message. Strictly used internally.
+        DEBUG_EXTERNAL: A debug message to be used while debugging Action creation.
+        ERROR: A message that describes an error while processing the request.
+        HEADING: A heading message used to distinguish different sections of the holistic response.
+        WARNING: A warning message to be shown to the user.
+        SERVER_TOOL: A message used to for server-side tool auth/use, for request and response.
     CustomMetadataPropertyDefinition:
       type: object
       description: The definition for a key within a Custom Metadata schema. Only the fields applicable to Custom Metadata are exposed.
