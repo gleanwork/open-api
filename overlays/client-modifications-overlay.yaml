@@ -1,4 +1,4 @@
-overlay: 1.0.0
+overlay: 1.1.0
 x-speakeasy-jsonpath: rfc9535
 info:
   title: Speakeasy Modifications
@@ -360,10 +360,19 @@ actions:
     update:
       x-speakeasy-name-override: GleanDataError
 
-  - target: $["components"]["schemas"]["ChatMessageType"]
+  # Rename ChatMessageType to MessageType directly rather than using
+  # x-speakeasy-name-override, which bleeds onto referencing properties when
+  # generation.fixes.nameOverrideFeb2026 is false.
+  - target: $["components"]["schemas"]
     update:
-      x-speakeasy-name-override: MessageType
+      MessageType: {}
 
-  - target: $["components"]["schemas"]["ChatMessage"]["properties"]["messageType"]
+  - target: $["components"]["schemas"]["MessageType"]
+    copy: $["components"]["schemas"]["ChatMessageType"]
+
+  - target: $["components"]["schemas"]["ChatMessageType"]
+    remove: true
+
+  - target: $..[?(@["$ref"] == "#/components/schemas/ChatMessageType")]
     update:
-      x-speakeasy-name-override: messageType
+      $ref: '#/components/schemas/MessageType'
