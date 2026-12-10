@@ -2,7 +2,7 @@ openapi: 3.0.0
 info:
   version: 0.9.0
   title: Glean Client API
-  x-source-commit-sha: fd768943a7e988d3c2cc14afffd625824e15f4df
+  x-source-commit-sha: c219369a970438e132540dcda53328565db0639d
   description: |
     # Introduction
     These are the public APIs to enable implementing a custom client interface to the Glean system.
@@ -6182,9 +6182,11 @@ components:
         createTime:
           type: string
           format: date-time
+          x-go-omit-zero: true
         updateTime:
           type: string
           format: date-time
+          x-go-omit-zero: true
         author:
           $ref: '#/components/schemas/Person'
         owner:
