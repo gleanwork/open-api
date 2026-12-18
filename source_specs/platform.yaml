@@ -2,7 +2,7 @@ openapi: 3.1.0
 info:
   version: '2026-04-01'
   title: Glean Platform API
-  x-source-commit-sha: 97703fc0ee9850eff53dbe087ef5815d69713e6a
+  x-source-commit-sha: c5f0836ed18db1c88ae2e6e17b7bdd1c56e073ca
 servers:
   - url: https://{domain}-be.glean.com/api
     variables:
@@ -6611,6 +6611,7 @@ components:
           type:
             - object
             - 'null'
+          additionalProperties: true
           description: |
             Parsed and validated JSON object when structured output was requested. Present only when the request included `text.format.type: JSON_SCHEMA`. `text` holds the same answer with the model's whitespace, and annotation offsets index into `text`.
           x-go-type: json.RawMessage
