@@ -2,14 +2,14 @@ openapi: 3.0.0
 info:
   version: 0.9.0
   title: Glean Rest Admin API
-  x-source-commit-sha: c98627332a734a861dfa15b5fbc4354a9e0408da
+  x-source-commit-sha: 932271c6ae97ec7a37cf0b68a5a2d5095d055c30
   description: |
     # Introduction
     These are all the APIs exposed to the users through an auth token to utilize certain admin
     operations. These offer limited exposure to the admin APIs through rest endpoints.
   x-logo:
     url: https://app.glean.com/images/glean-text2.svg
-  x-open-api-commit-sha: dcf61a965ab547ef4e222989efc80066193790e8
+  x-open-api-commit-sha: c4488a97da9113583ea0915427a5e15a076d2952
 servers:
   - url: https://{instance}-be.glean.com
     variables:
@@ -2437,8 +2437,6 @@ components:
           type: string
           description: An optional free-text reason for the reminder. This is particularly useful when a reminder is used to ask for verification from another user (for example, "Duplicate", "Incomplete", "Incorrect").
     VerificationMetadata:
-      required:
-        - documentId
       properties:
         lastVerifier:
           $ref: "#/components/schemas/Person"
