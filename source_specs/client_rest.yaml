@@ -2,7 +2,7 @@ openapi: 3.0.0
 info:
   version: 0.9.0
   title: Glean Client API
-  x-source-commit-sha: afccf9a99434d8dc2722bc1ce0a7a6a97536498c
+  x-source-commit-sha: 932271c6ae97ec7a37cf0b68a5a2d5095d055c30
   description: |
     # Introduction
     These are the public APIs to enable implementing a custom client interface to the Glean system.
@@ -492,8 +492,23 @@ paths:
         x-exportParamName: Request
       responses:
         '200':
-          description: OK
+          description: OK. A non-streaming request returns a single `application/json` ChatResponse. A streaming request returns `text/plain` with one ChatResponse JSON object per line.
           content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChatResponse'
+              examples:
+                defaultExample:
+                  value:
+                    messages:
+                      - author: GLEAN_AI
+                        messageType: CONTENT
+                        hasMoreFragments: false
+                        agentConfig:
+                          agent: DEFAULT
+                          mode: DEFAULT
+                        fragments:
+                          - text: There are no holidays!
             text/plain:
               schema:
                 $ref: '#/components/schemas/ChatResponse'
@@ -741,7 +756,7 @@ paths:
       tags:
         - Chat
       summary: Gets the metadata for a custom Chat application
-      description: Gets the Chat application details for the specified application ID.
+      description: Gets the Chat application details for the specified application ID. After migration to agents, this endpoint returns 404. Use the Agents API to look up agents instead.
       operationId: getchatapplication
       x-visibility: Public
       x-glean-release:
@@ -772,6 +787,8 @@ paths:
           description: Not Authorized
         '403':
           description: Forbidden
+        '404':
+          description: The Chat application was not found or Chat applications have been migrated to agents.
   /uploadchatfiles:
     post:
       tags:
@@ -1023,12 +1040,14 @@ paths:
                 $ref: '#/components/schemas/Agent'
         '400':
           description: Bad request
+        '401':
+          description: Not Authorized
         '403':
           description: Forbidden
         '404':
           description: Not Found
           content:
-            application/json:
+            text/plain:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '500':
@@ -1115,12 +1134,14 @@ paths:
                 $ref: '#/components/schemas/AgentSchemas'
         '400':
           description: Bad request
+        '401':
+          description: Not Authorized
         '403':
           description: Forbidden
         '404':
           description: Not Found
           content:
-            application/json:
+            text/plain:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '422':
@@ -1211,6 +1232,8 @@ paths:
                 $ref: '#/components/schemas/SearchAgentsResponse'
         '400':
           description: Bad request
+        '401':
+          description: Not Authorized
         '403':
           description: Forbidden
         '404':
@@ -1274,12 +1297,14 @@ paths:
                   data: {"messages":[{"role":"GLEAN_AI","content":[{"text":" your","type":"text"}]}]}
         '400':
           description: Bad request
+        '401':
+          description: Not Authorized
         '403':
           description: Forbidden
         '404':
           description: Not Found
           content:
-            application/json:
+            text/plain:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '409':
@@ -1326,6 +1351,8 @@ paths:
                 $ref: '#/components/schemas/AgentRunWaitResponse'
         '400':
           description: Bad request
+        '401':
+          description: Not Authorized
         '403':
           description: Forbidden
         '404':
@@ -1687,6 +1714,8 @@ paths:
           description: Not Authorized
         '403':
           description: Forbidden
+        '404':
+          description: Not Found
         '429':
           description: Too Many Requests
   /getdocuments:
@@ -1730,7 +1759,7 @@ paths:
       tags:
         - Documents
       summary: Read documents by facets
-      description: Read the documents including metadata (does not include enhanced metadata via `/documentmetadata`) macthing the given facet conditions.
+      description: Read documents matching the given facet conditions, including metadata but not the enhanced metadata available through `/documentmetadata`. Reading documents by facets must be enabled for your deployment.
       operationId: getdocumentsbyfacets
       x-visibility: Public
       x-glean-release:
@@ -1754,7 +1783,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/GetDocumentsByFacetsResponse'
         '400':
-          description: Invalid request
+          description: Invalid request or reading documents by facets is not enabled for this deployment.
         '401':
           description: Not Authorized
         '404':
@@ -1867,6 +1896,8 @@ paths:
           description: Invalid request
         '401':
           description: Not Authorized
+        '403':
+          description: Forbidden
         '429':
           description: Too Many Requests
   /getpin:
@@ -1903,6 +1934,10 @@ paths:
           description: Invalid request
         '401':
           description: Not Authorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Not Found
         '429':
           description: Too Many Requests
   /listpins:
@@ -2416,6 +2451,8 @@ paths:
           description: Invalid request
         '401':
           description: Not Authorized
+        '403':
+          description: Forbidden
         '429':
           description: Too Many Requests
   /getshortcut:
@@ -2524,6 +2561,8 @@ paths:
           description: Invalid request
         '401':
           description: Not Authorized
+        '403':
+          description: Forbidden
         '429':
           description: Too Many Requests
   /summarize:
@@ -2560,6 +2599,8 @@ paths:
           description: Invalid request
         '401':
           description: Not Authorized
+        '404':
+          description: Not Found
         '429':
           description: Too Many Requests
   /addverificationreminder:
@@ -2677,6 +2718,7 @@ paths:
       tags:
         - Tools
       summary: List available tools
+      operationId: get_/rest/api/v1/tools/list
       description: Returns a filtered set of available tools based on optional tool name parameters. If no filters are provided, all available tools are returned.
       x-visibility: Public
       x-glean-release:
@@ -2712,6 +2754,7 @@ paths:
       tags:
         - Tools
       summary: Execute the specified tool
+      operationId: post_/rest/api/v1/tools/call
       description: Execute the specified tool with provided parameters
       x-visibility: Public
       x-glean-release:
@@ -2980,7 +3023,6 @@ components:
     ActivityEvent:
       required:
         - action
-        - source
         - timestamp
         - url
       properties:
@@ -4483,8 +4525,6 @@ components:
           type: string
           description: The unit of organization over which we did the count aggregation, e.g. org (department) or company
     VerificationMetadata:
-      required:
-        - documentId
       properties:
         lastVerifier:
           $ref: '#/components/schemas/Person'
@@ -6527,7 +6567,6 @@ components:
           description: The Answer Board Id to list answers on.
     ListAnswersResponse:
       required:
-        - answers
         - answerResults
       properties:
         answerResults:
@@ -7516,11 +7555,6 @@ components:
               type: boolean
               readOnly: true
               description: When true, displays organization name instead of author name in agent card. Set via the dedicated admin settings endpoint, not by regular edits.
-            webhookUrl:
-              type: string
-              readOnly: true
-              description: |
-                For a CUSTOM_WEBHOOK-triggered agent, the full inbound webhook URL (.../webhooks/custom/<token>) minted for the agent. Empty for other trigger types.
     WorkflowResult:
       type: object
       required:
@@ -9648,7 +9682,6 @@ components:
     AutocompleteResult:
       required:
         - result
-        - result_type
       properties:
         result:
           type: string
@@ -9777,8 +9810,6 @@ components:
         chatZeroStateSuggestionOptions:
           $ref: '#/components/schemas/ChatZeroStateSuggestionOptions'
     FeedRequest:
-      required:
-        - refreshType
       properties:
         categories:
           type: array
@@ -10884,7 +10915,7 @@ components:
           description: The obfuscated id of the person this verification is assigned to.
         remindInDays:
           type: integer
-          description: Reminder for the next verifications in terms of days. For deletion, this will be omitted.
+          description: Number of days from now until the reminder is due. When omitted or 0, the reminder is due immediately. Each request adds a new reminder and leaves existing reminders in place.
         reason:
           type: string
           description: An optional free-text reason for the reminder. This is particularly useful when a reminder is used to ask for verification from another user (for example, "Duplicate", "Incomplete", "Incorrect").
@@ -10908,7 +10939,7 @@ components:
             - VERIFY
             - DEPRECATE
             - UNVERIFY
-          description: The verification action requested.
+          description: The verification action is case-insensitive and defaults to VERIFY when omitted.
     ToolParameter:
       type: object
       properties:
