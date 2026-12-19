@@ -31,8 +31,8 @@ sources:
             - 0.9.0
     glean-client-merged-code-samples-spec:
         sourceNamespace: glean-client-merged-code-samples-spec
-        sourceRevisionDigest: sha256:b40869341cad639ce648d012a012ecfe911f3ecad24672a2fbcdc85bf5367220
-        sourceBlobDigest: sha256:7b45a6ffcddf634d91394ebac510bfc6eeebb3e880ae5d87a2e4d91a4f2a0efb
+        sourceRevisionDigest: sha256:0087477137ba8c5635c4d0275852fa78c10554ced6e0855bfb5b23479cf82bbd
+        sourceBlobDigest: sha256:9a0c3e35717dfb4694c42e0d61eaba376e0d547e3315e5f4fced0a143ce5931d
         tags:
             - latest
             - main
@@ -46,16 +46,16 @@ sources:
             - 0.9.0
     glean-index-merged-code-samples-spec:
         sourceNamespace: glean-index-merged-code-samples-spec
-        sourceRevisionDigest: sha256:86a9e15180d5f28ee65ce266edc2d332b1040f21cdb1743efa96861ef5e517de
-        sourceBlobDigest: sha256:7de7393a29bc0114a228408193dac196d41c38b59d45546914868999dc927fa4
+        sourceRevisionDigest: sha256:956f4d303c676982fb7030fa68c4cee5f28e08aec8ddaf719a943931c2f0e3ea
+        sourceBlobDigest: sha256:724d44181e5e4cba4f24b622cdc11eea43e735a19bb5f5660ef2bd8b6b8c6b08
         tags:
             - latest
             - main
             - 0.9.0
     glean-platform-merged-code-samples-spec:
         sourceNamespace: glean-platform-merged-code-samples-spec
-        sourceRevisionDigest: sha256:a602bf04df6f22af769fa74aa113a75085e666fdb02e55761d332850a6ff4559
-        sourceBlobDigest: sha256:7e62ddc5070310d7b774e9fa96bfbf7fafa1ccbb527188862daa5b6fd6c156fd
+        sourceRevisionDigest: sha256:c0902417ecdd8778a913f9e6d2ff3962bfb83c209a71efb0041a25f4029832b4
+        sourceBlobDigest: sha256:5ff22eef6d44e4b1a0835c21405849a151181eb9ed2c0f86b2b118c93d4dca6b
         tags:
             - latest
             - main
