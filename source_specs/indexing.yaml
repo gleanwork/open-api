@@ -839,7 +839,8 @@ paths:
     post:
       deprecated: true
       summary: Bulk index employees
-      description: Replaces all the currently indexed employees using paginated batch API calls. Please refer to the [bulk indexing](https://developers.glean.com/indexing/documents/bulk-upload-model) documentation for an explanation of how to use bulk endpoints.
+      description: >-
+        Replaces all the currently indexed employees using paginated batch API calls. This endpoint is deprecated. Use [Index employee](https://developers.glean.com/api/indexing-api/index-employee) to add or update one employee and [Delete employee](https://developers.glean.com/api/indexing-api/delete-employee) to remove one employee. These per-employee endpoints do not replace the full employee set, so send a delete request for each employee who should no longer be indexed. For an explanation of bulk endpoint semantics, see [bulk indexing](https://developers.glean.com/indexing/documents/bulk-upload-model).
       tags:
         - People
       requestBody:
