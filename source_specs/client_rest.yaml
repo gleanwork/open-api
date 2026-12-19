@@ -902,6 +902,8 @@ paths:
       summary: Download a chat file
       description: |
         Download the raw content of a file generated or uploaded during a chat session (for example, an image produced by the assistant). Returns the file bytes with a Content-Type header matching the file's MIME type.
+
+        When a Chat API response contains a file URL with `/api/v1/downloadchatfile/{fileId}`, take the path segment after `/api/v1/downloadchatfile/` and pass only that value as this endpoint's `fileId` path parameter. For example, pass `abc123` for `/api/v1/downloadchatfile/abc123`, not the complete URL. The caller must have access to the file; otherwise, this endpoint returns `403 Forbidden`.
       operationId: getChatFile
       x-visibility: Public
       x-glean-release:
