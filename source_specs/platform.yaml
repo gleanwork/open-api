@@ -2,7 +2,7 @@ openapi: 3.1.0
 info:
   version: '2026-04-01'
   title: Glean Platform API
-  x-source-commit-sha: f0298ab0052c863d4c37badd6c4dd8dbe0579f8c
+  x-source-commit-sha: b22ec49e1d76174a3820ea4db4c6ad57e6c8ee03
 servers:
   - url: https://{domain}-be.glean.com/api
     variables:
@@ -3455,6 +3455,284 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/GetOAuthClientResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '408':
+          $ref: '#/components/responses/RequestTimeout'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /announcements:
+    get:
+      tags:
+        - Announcements
+      summary: List announcements
+      description: |
+        List the published announcements that the caller can see, ordered by updated_at with the most recently updated first, then by announcement_id. A caller who can create announcements sees every published announcement, including one that is scheduled for the future. Any other caller sees a published announcement that the caller created, and a published announcement that has started and whose audience includes the caller. Drafts and unpublished announcements are never returned. This API returns regular announcements only, not Social Feed posts.
+      operationId: platform-announcements-list
+      x-glean-scopes:
+        legacy:
+          - NONE
+        platform:
+          - announcements:read
+      x-visibility: Public
+      x-glean-release:
+        stage: beta
+        introduced: '2026-12-17'
+      x-glean-sdk:
+        group: announcements
+        method: list
+      parameters:
+        - in: query
+          name: page_size
+          description: Maximum number of announcements to return. Defaults to 50. Maximum is 100.
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 50
+        - in: query
+          name: cursor
+          description: Opaque pagination cursor from a previous response.
+          required: false
+          schema:
+            type: string
+            minLength: 1
+      responses:
+        '200':
+          description: Successful response.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListAnnouncementsResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '408':
+          $ref: '#/components/responses/RequestTimeout'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+    post:
+      tags:
+        - Announcements
+      summary: Create an announcement
+      description: |
+        Create and publish an announcement that every user can see between start_at and end_at. The caller needs permission to create announcements, otherwise the request returns 403 insufficient_permissions. When start_at is omitted, the announcement starts when the request is processed. end_at must be after start_at.
+      operationId: platform-announcements-create
+      x-glean-scopes:
+        legacy:
+          - ANNOUNCEMENTS
+        platform:
+          - announcements:write
+      x-visibility: Public
+      x-glean-release:
+        stage: beta
+        introduced: '2026-12-17'
+      x-glean-sdk:
+        group: announcements
+        method: create
+      x-codegen-request-body-name: payload
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateAnnouncementRequest'
+      responses:
+        '201':
+          description: Announcement created.
+          headers:
+            Location:
+              description: Path of the created announcement.
+              required: true
+              schema:
+                type: string
+                example: /api/announcements/123
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnnouncementResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '408':
+          $ref: '#/components/responses/RequestTimeout'
+        '413':
+          $ref: '#/components/responses/RequestTooLarge'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /announcements/{announcement_id}:
+    get:
+      tags:
+        - Announcements
+      summary: Get an announcement
+      description: |
+        Get one published announcement by its announcement_id. An announcement_id that is not valid, that no announcement uses, or whose announcement the caller cannot see returns 404 resource_not_found, so a caller cannot tell these cases apart. A draft, an unpublished announcement, and a Social Feed post also return 404.
+      operationId: platform-announcements-get
+      x-glean-scopes:
+        legacy:
+          - NONE
+        platform:
+          - announcements:read
+      x-visibility: Public
+      x-glean-release:
+        stage: beta
+        introduced: '2026-12-17'
+      x-glean-sdk:
+        group: announcements
+        method: get
+      parameters:
+        - in: path
+          name: announcement_id
+          description: The announcement_id from a list, get, or create announcement response.
+          required: true
+          example: '{announcement_id}'
+          schema:
+            type: string
+            minLength: 1
+      responses:
+        '200':
+          description: Successful response.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnnouncementResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '408':
+          $ref: '#/components/responses/RequestTimeout'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+    patch:
+      tags:
+        - Announcements
+      summary: Update an announcement
+      description: |
+        Update the properties that the request sends and keep the others, including the audience. An empty string for body or emoji clears it. The caller needs permission to update announcements, or must have created the announcement; otherwise the request returns 403 insufficient_permissions. An announcement that the caller cannot see returns 404 resource_not_found. end_at must be after start_at. The token needs both announcements:read and announcements:write, because the response returns the whole announcement, including the properties that the request does not send.
+      operationId: platform-announcements-update
+      x-glean-scopes:
+        legacy:
+          - NONE
+        platform:
+          - announcements:read
+          - announcements:write
+      x-visibility: Public
+      x-glean-release:
+        stage: beta
+        introduced: '2026-12-17'
+      x-glean-sdk:
+        group: announcements
+        method: update
+      x-codegen-request-body-name: payload
+      parameters:
+        - in: path
+          name: announcement_id
+          description: The announcement_id of the announcement to update.
+          required: true
+          example: '{announcement_id}'
+          schema:
+            type: string
+            minLength: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateAnnouncementRequest'
+      responses:
+        '200':
+          description: Announcement updated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnnouncementResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '408':
+          $ref: '#/components/responses/RequestTimeout'
+        '413':
+          $ref: '#/components/responses/RequestTooLarge'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+    delete:
+      tags:
+        - Announcements
+      summary: Delete an announcement
+      description: |
+        Delete an announcement and its draft. The caller needs permission to delete announcements, or must have created the announcement; otherwise the request returns 403 insufficient_permissions. An announcement that the caller cannot see returns 404 resource_not_found.
+      operationId: platform-announcements-delete
+      x-glean-scopes:
+        legacy:
+          - ANNOUNCEMENTS
+        platform:
+          - announcements:write
+      x-visibility: Public
+      x-glean-release:
+        stage: beta
+        introduced: '2026-12-17'
+      x-glean-sdk:
+        group: announcements
+        method: delete
+      parameters:
+        - in: path
+          name: announcement_id
+          description: The announcement_id of the announcement to delete.
+          required: true
+          example: '{announcement_id}'
+          schema:
+            type: string
+            minLength: 1
+      responses:
+        '204':
+          description: Announcement deleted. No content.
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -10944,6 +11222,155 @@ components:
         request_id:
           type: string
           description: Request identifier for correlating this response.
+    AnnouncementMutableProperties:
+      type: object
+      description: The properties of an announcement that a caller can set. The response schema has no length limits, because announcements created through other routes can exceed the limits of the request schemas.
+      properties:
+        title:
+          type: string
+          description: The headline of the announcement.
+        body:
+          type: string
+          description: The plain text body of the announcement.
+        emoji:
+          type: string
+          description: An emoji that shows the nature of the announcement.
+        start_at:
+          type: string
+          format: date-time
+          description: When the announcement becomes visible. The service keeps whole seconds and drops a fraction of a second.
+        end_at:
+          type: string
+          format: date-time
+          description: When the announcement stops being visible. The service keeps whole seconds and drops a fraction of a second.
+    Announcement:
+      description: A published announcement.
+      allOf:
+        - $ref: '#/components/schemas/AnnouncementMutableProperties'
+        - type: object
+          required:
+            - announcement_id
+            - title
+            - end_at
+            - created_at
+            - updated_at
+          properties:
+            announcement_id:
+              type: string
+              description: Opaque announcement ID. Do not parse or build it.
+            author:
+              $ref: '#/components/schemas/PersonReference'
+              description: The person who created the announcement. Absent when the publisher hid the author, or when the directory does not know the person.
+            created_at:
+              type: string
+              format: date-time
+              description: When the announcement was created.
+            updated_at:
+              type: string
+              format: date-time
+              description: When the announcement was last updated.
+    ListAnnouncementsResponse:
+      type: object
+      description: One page of announcements.
+      additionalProperties: false
+      required:
+        - results
+        - has_more
+        - request_id
+      properties:
+        results:
+          type: array
+          description: The announcements on this page, most recently updated first.
+          items:
+            $ref: '#/components/schemas/Announcement'
+        has_more:
+          type: boolean
+          description: Whether more announcements are available after this page.
+        next_cursor:
+          type:
+            - string
+            - 'null'
+          description: Opaque cursor for the next page; null or absent when has_more is false.
+        request_id:
+          type: string
+          description: Request identifier for correlating this response.
+    CreateAnnouncementRequest:
+      type: object
+      description: The announcement to create.
+      additionalProperties: false
+      required:
+        - title
+        - end_at
+      example:
+        title: Office closed on Friday
+        body: The office is closed on Friday for a company event.
+        emoji: 📣
+        start_at: '2026-12-18T09:00:00Z'
+        end_at: '2026-12-19T17:00:00Z'
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 256
+          description: The headline of the announcement. Must contain at least one non-whitespace character.
+        body:
+          type: string
+          maxLength: 20000
+          description: The plain text body of the announcement.
+        emoji:
+          type: string
+          maxLength: 32
+          description: An emoji that shows the nature of the announcement.
+        start_at:
+          type: string
+          format: date-time
+          description: When the announcement becomes visible. Defaults to the time of the request. The service keeps whole seconds and drops a fraction of a second. Must be from 1970-01-01T00:00:01Z to 2038-01-19T03:14:07Z.
+        end_at:
+          type: string
+          format: date-time
+          description: When the announcement stops being visible. The service keeps whole seconds and drops a fraction of a second. Must be from 1970-01-01T00:00:01Z to 2038-01-19T03:14:07Z.
+    AnnouncementResponse:
+      type: object
+      description: One announcement.
+      additionalProperties: false
+      required:
+        - announcement
+        - request_id
+      properties:
+        announcement:
+          $ref: '#/components/schemas/Announcement'
+        request_id:
+          type: string
+          description: Request identifier for correlating this response.
+    UpdateAnnouncementRequest:
+      type: object
+      description: Provide at least one property to change. Omitted properties keep their current values.
+      additionalProperties: false
+      example:
+        title: Office closed on Thursday and Friday
+        end_at: '2026-12-19T17:00:00Z'
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 256
+          description: The headline of the announcement. Must contain at least one non-whitespace character.
+        body:
+          type: string
+          maxLength: 20000
+          description: The plain text body of the announcement. An empty string clears it.
+        emoji:
+          type: string
+          maxLength: 32
+          description: An emoji that shows the nature of the announcement. An empty string clears it.
+        start_at:
+          type: string
+          format: date-time
+          description: When the announcement becomes visible. The service keeps whole seconds and drops a fraction of a second. Must be from 1970-01-01T00:00:01Z to 2038-01-19T03:14:07Z.
+        end_at:
+          type: string
+          format: date-time
+          description: When the announcement stops being visible. The service keeps whole seconds and drops a fraction of a second. Must be from 1970-01-01T00:00:01Z to 2038-01-19T03:14:07Z.
     DepartmentFilter:
       type: object
       additionalProperties: false
@@ -12437,6 +12864,9 @@ x-tagGroups:
   - name: Automation
     tags:
       - Triggers
+  - name: Communications
+    tags:
+      - Announcements
   - name: People
     tags:
       - Departments
