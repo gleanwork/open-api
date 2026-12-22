@@ -2,7 +2,7 @@ openapi: 3.0.0
 info:
   version: 0.9.0
   title: Glean Client API
-  x-source-commit-sha: fb93b78ad50ff9cb6c5f00f0462d629b22048a37
+  x-source-commit-sha: 2f1011b315aaa30bf469139fe2ef0980353fb43a
   description: |
     # Introduction
     These are the public APIs to enable implementing a custom client interface to the Glean system.
@@ -5341,6 +5341,11 @@ components:
         applicationName:
           type: string
           description: The display name of the AI App that this Chat is associated to.
+        roles:
+          type: array
+          items:
+            $ref: '#/components/schemas/UserRoleSpecification'
+          description: A list of roles for this Chat. Only populated when a single Chat is retrieved, not in list results.
         icon:
           $ref: '#/components/schemas/IconConfig'
         status:
@@ -7418,11 +7423,6 @@ components:
           items:
             $ref: '#/components/schemas/ChatMessage'
           description: The chat messages within a Chat.
-        roles:
-          type: array
-          items:
-            $ref: '#/components/schemas/UserRoleSpecification'
-          description: A list of roles for this Chat.
     ChatResult:
       properties:
         chat:
