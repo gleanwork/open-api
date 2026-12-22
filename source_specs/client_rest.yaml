@@ -2,7 +2,7 @@ openapi: 3.0.0
 info:
   version: 0.9.0
   title: Glean Client API
-  x-source-commit-sha: f7499661d1bcce6417018cc1823a10a5c2def2bc
+  x-source-commit-sha: 481413cfd9d79247d54cb595fb97f1366aee3d41
   description: |
     # Introduction
     These are the public APIs to enable implementing a custom client interface to the Glean system.
@@ -478,10 +478,13 @@ paths:
                       messageType: CONTENT
                       fragments:
                         - text: What are the company holidays this year?
-              gptAgentExample:
+              webSearchOnlyExample:
                 value:
                   agentConfig:
-                    agent: GPT
+                    agent: AUTO
+                    toolSets:
+                      enableWebSearch: true
+                      enableCompanyTools: false
                   messages:
                     - author: USER
                       messageType: CONTENT
@@ -6632,14 +6635,14 @@ components:
           format: int64
     ToolSets:
       type: object
-      description: The types of tools that the agent is allowed to use. Only works with FAST and ADVANCED `agent` values
+      description: 'The types of tools that the agent is allowed to use. If `toolSets` is omitted, the defaults depend on the `agent` value: `AUTO`, `FAST`, `ADVANCED` and `UNIVERSAL` use both web search and company search, `DEFAULT` uses only company search, and `GPT` uses only web search. If `toolSets` is provided, any omitted flag is treated as `false`, so set both `enableWebSearch` and `enableCompanyTools` explicitly.'
       properties:
         enableWebSearch:
           type: boolean
-          description: 'Whether the agent is allowed to use web search (default: true).'
+          description: Whether the agent is allowed to use web search.
         enableCompanyTools:
           type: boolean
-          description: 'Whether the agent is allowed to search internal company resources (default: true).'
+          description: Whether the agent is allowed to search internal company resources.
     AgentConfig:
       description: Describes the agent that executes the request.
       properties:
@@ -6647,11 +6650,11 @@ components:
           type: string
           description: Name of the agent.
           x-enumDescriptions:
-            DEFAULT: Integrates with your company's knowledge. This will soon be deprecated in favor of the FAST and ADVANCED `agent` values
-            GPT: Communicates directly with the LLM. This will soon be deprecated in favor of the FAST and ADVANCED `agent` values
-            UNIVERSAL: Uses both company and web knowledge. This will soon be deprecated in favor of the FAST and ADVANCED `agent` values
-            FAST: Uses an agent powered by the agentic engine that responds faster but may have lower quality results. Requires the agentic engine to be enabled in the deployment.
-            ADVANCED: Uses an agent powered by the agentic engine that thinks for longer and potentially makes more LLM calls to return higher quality results. Requires the agentic engine to be enabled in the deployment.
+            DEFAULT: Deprecated. Integrates with your company's knowledge. Use AUTO instead.
+            GPT: Deprecated. Communicates directly with the LLM. Use AUTO instead.
+            UNIVERSAL: Deprecated. Uses both company and web knowledge. Use AUTO instead.
+            FAST: Deprecated. Uses an agent powered by the agentic engine that responds faster but may have lower quality results. Requires the agentic engine to be enabled in the deployment. Use AUTO instead.
+            ADVANCED: Deprecated. Uses an agent powered by the agentic engine that thinks for longer and potentially makes more LLM calls to return higher quality results. Requires the agentic engine to be enabled in the deployment. Use AUTO instead.
             AUTO: Uses an agent powered by the agentic engine that routes between reasoning efforts based on the question and context.
           enum:
             - DEFAULT
@@ -6660,6 +6663,37 @@ components:
             - FAST
             - ADVANCED
             - AUTO
+          x-glean-release:
+            - stage: deprecated
+              deprecation:
+                enum-value: DEFAULT
+                message: Use AUTO instead. To search only company knowledge, set agentConfig.toolSets.enableCompanyTools to true and agentConfig.toolSets.enableWebSearch to false.
+                introduced: '2026-12-08'
+                removal: '2027-07-15'
+            - stage: deprecated
+              deprecation:
+                enum-value: GPT
+                message: Use AUTO instead. To search only the web, set agentConfig.toolSets.enableWebSearch to true and agentConfig.toolSets.enableCompanyTools to false.
+                introduced: '2026-12-08'
+                removal: '2027-07-15'
+            - stage: deprecated
+              deprecation:
+                enum-value: UNIVERSAL
+                message: Use AUTO instead. Use agentConfig.toolSets to enable web search and company search.
+                introduced: '2026-12-08'
+                removal: '2027-07-15'
+            - stage: deprecated
+              deprecation:
+                enum-value: FAST
+                message: Use AUTO instead, which routes between reasoning efforts based on the question and context. Use agentConfig.toolSets to enable web search or company search.
+                introduced: '2026-12-08'
+                removal: '2027-07-15'
+            - stage: deprecated
+              deprecation:
+                enum-value: ADVANCED
+                message: Use AUTO instead, which routes between reasoning efforts based on the question and context. Use agentConfig.toolSets to enable web search or company search.
+                introduced: '2026-12-08'
+                removal: '2027-07-15'
         toolSets:
           $ref: '#/components/schemas/ToolSets'
         mode:
