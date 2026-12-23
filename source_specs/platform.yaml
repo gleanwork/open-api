@@ -2,7 +2,7 @@ openapi: 3.1.0
 info:
   version: '2026-04-01'
   title: Glean Platform API
-  x-source-commit-sha: 4025fff799dcb0eb141ee4f12e605ba5794fb0ff
+  x-source-commit-sha: 0ab9c61ef75466df47ade209a0b89da26b90a255
 servers:
   - url: https://{domain}-be.glean.com/api
     variables:
@@ -299,7 +299,7 @@ paths:
         - Agents
       summary: Get agent schemas
       description: |
-        Retrieve an agent's input and output JSON schemas.
+        Retrieve an agent's input and output JSON schemas. Use this only for workflow agents: input_schema lists the input keys that a run of the agent accepts, and include_tools lists its tools. GET /api/agents/{agent_id} returns an autonomous agent's typed trigger.input_fields and tools.
       operationId: platform-agents-get-schemas
       x-glean-scopes:
         legacy:
@@ -4250,7 +4250,7 @@ paths:
         - Admin Agents
       summary: List all agents
       description: |
-        List every agent in the workspace, ordered by name and then by agent_id. Only about the first 2 KB of a name is compared, less when agent_id is long, so names that share that leading part are ordered by agent_id. Each agent has the same shape that Get agent returns. Unlike agent search, the list does not depend on who an agent is shared with, so it includes private and disabled agents. Deleted agents are left out. Use the agent_id with other Platform APIs, for example as a usage limit target. The caller must be able to read all agents, administer agents, or read workspace billing.
+        List every agent in the workspace, ordered by name and then by agent_id. Only about the first 2 KB of a name is compared, less when agent_id is long, so names that share that leading part are ordered by agent_id. Each agent has the summary fields that Get agent returns, and only the type of its trigger. Unlike agent search, the list does not depend on who an agent is shared with, so it includes private and disabled agents. Deleted agents are left out. Use the agent_id with other Platform APIs, for example as a usage limit target. The caller must be able to read all agents, administer agents, or read workspace billing.
       operationId: platform-admin-agents-list
       x-glean-scopes:
         legacy:
@@ -5577,10 +5577,27 @@ components:
               example: ef33aecf52c142a6873adf76037b642e
             metadata:
               type: object
-              description: Agent metadata.
+              description: Deprecated. Never set.
               additionalProperties: true
+              deprecated: true
+              x-glean-release:
+                stage: deprecated
+                deprecation:
+                  introduced: '2026-12-17'
+                  message: This field is never set and has no replacement.
+                  removal: '2027-07-15'
             capabilities:
               $ref: '#/components/schemas/AgentCapabilities'
+              description: |
+                Deprecated. Use trigger.type to tell whether the agent accepts messages. Every agent supports streaming output.
+              deprecated: true
+              x-glean-release:
+                stage: deprecated
+                deprecation:
+                  introduced: '2026-12-17'
+                  message: |
+                    Capabilities repeat information available elsewhere. An agent accepts messages when trigger.type is CHAT_MESSAGE, and every agent supports streaming output with stream set to true.
+                  removal: '2027-07-15'
             use_agent_identity:
               type: boolean
               description: |
@@ -5595,6 +5612,8 @@ components:
                 $ref: '#/components/schemas/Subagent'
             trigger:
               $ref: '#/components/schemas/AgentTrigger'
+              description: |
+                How the agent is invoked. Workflow agents return the trigger without the other definition fields, and omit it when their trigger can't be read or represented by this schema.
             is_draft:
               type: boolean
               description: |
@@ -6306,13 +6325,27 @@ components:
           description: ID of the agent being run.
         input:
           type: object
-          description: Input fields for an input-form triggered agent.
+          description: Deprecated. Never set. The run's input is the input sent in the run request.
           additionalProperties: true
+          deprecated: true
+          x-glean-release:
+            stage: deprecated
+            deprecation:
+              introduced: '2026-12-17'
+              message: This field is never set and has no replacement. The run's input is the input sent in the run request.
+              removal: '2027-07-15'
         messages:
           type: array
-          description: Messages passed to the agent.
+          description: Deprecated. Never set. Use the top-level messages in the wait response.
           items:
             $ref: '#/components/schemas/Message'
+          deprecated: true
+          x-glean-release:
+            stage: deprecated
+            deprecation:
+              introduced: '2026-12-17'
+              message: This field is never set. Use the top-level messages in the wait response, which returns the messages from the run.
+              removal: '2027-07-15'
         metadata:
           type: object
           description: |
@@ -6481,7 +6514,14 @@ components:
         expires_at:
           type: string
           format: date-time
-          description: Approval deadline, when one is set. Omitted when the approval has no expiration.
+          description: Deprecated. Never set, because tool approvals do not expire.
+          deprecated: true
+          x-glean-release:
+            stage: deprecated
+            deprecation:
+              introduced: '2026-12-17'
+              message: This field is never set and has no replacement, because tool approvals do not expire.
+              removal: '2027-07-15'
     AgentRunError:
       type: object
       description: Caller-safe details of an agent run execution failure.
@@ -6527,7 +6567,14 @@ components:
         expires_at:
           type: string
           format: date-time
-          description: Execution deadline, when one is set. Not the run history retention deadline.
+          description: Deprecated. Never set. DURABLE runs have a fixed 30-minute execution timeout.
+          deprecated: true
+          x-glean-release:
+            stage: deprecated
+            deprecation:
+              introduced: '2026-12-17'
+              message: This field is never set and has no replacement. DURABLE runs have a fixed 30-minute execution timeout, described under execution_mode on the run request.
+              removal: '2027-07-15'
         pending_interactions:
           type: array
           description: Unanswered tool approvals when the run is in REQUIRES_INPUT. Empty in other states.
