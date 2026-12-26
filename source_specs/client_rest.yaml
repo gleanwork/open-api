@@ -454,7 +454,12 @@ paths:
       tags:
         - Chat
       summary: Chat
-      description: Have a conversation with Glean AI.
+      description: |
+        Have a conversation with Glean AI.
+
+        **Model selection:** `POST /rest/api/v1/chat` does not expose public per-turn `model` or `reasoning_effort` fields. `POST /api/chat` provides these fields in beta. Use [GET /api/models](https://developers.glean.com/api/platform-api/platform-models-list) to find models available to the caller; a requested model is not guaranteed to be used.
+
+        **Search controls:** `POST /rest/api/v1/chat` supports controlling company and web search through `agentConfig.toolSets`. `POST /api/chat` does not expose request-level search controls, so selecting a model while disabling both company and web search is not available in a single request.
       operationId: chat
       x-visibility: Public
       x-glean-release:
