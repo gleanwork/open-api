@@ -2,7 +2,7 @@ openapi: 3.1.0
 info:
   version: '2026-04-01'
   title: Glean Platform API
-  x-source-commit-sha: 7ff7d21767d30800be7f7833775a20e11590ee16
+  x-source-commit-sha: 00435ad8e6d23a6c238b7c965454f8632de3f8a1
 servers:
   - url: https://{domain}-be.glean.com/api
     variables:
