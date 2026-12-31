@@ -2,7 +2,7 @@ openapi: 3.1.0
 info:
   version: '2026-04-01'
   title: Glean Platform API
-  x-source-commit-sha: 23e116f17c49cfbea5b96929420a9a4613801ca5
+  x-source-commit-sha: 71348bcf56fd7a481ae295b50dbc2fcf959d58d8
 servers:
   - url: https://{domain}-be.glean.com/api
     variables:
@@ -6694,7 +6694,7 @@ components:
         version_id:
           type: string
           description: |
-            Opaque ID of the version, unique within the agent. It is not an ordinal; do not sort or compare IDs.
+            Opaque ID of the version. It is not an ordinal; do not sort or compare IDs.
         display_name:
           type: string
           description: Name given to the version when it was created.
